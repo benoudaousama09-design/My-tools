@@ -138,7 +138,7 @@
           <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">Control Panel</h2>
           <span id="syncStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Local Mode</span>
         </div>
-        <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Manage stock counts, pre-orders, and WhatsApp settings.</p>
+        <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Manage stock counts, pre-orders, Chark Express delivery rates, and WhatsApp settings.</p>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openProductModal()" class="flex-1 sm:flex-none bg-brand hover:bg-brand-hover text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm text-center">
@@ -150,7 +150,7 @@
       </div>
     </div>
 
-    <!-- SALES & REVENUE SUMMARY BAR (3 Stat Cards) -->
+    <!-- SALES & REVENUE SUMMARY BAR -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-5 sm:mb-6">
       <div class="bg-white dark:bg-brand-dark rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-sm flex items-center justify-between">
         <div>
@@ -196,7 +196,7 @@
         <span id="pendingOrdersBadge" class="bg-orange-100 dark:bg-orange-950/70 text-brand text-xs font-bold px-2 py-0.5 rounded-full">0</span>
       </button>
       <button id="tabSettingsBtn" onclick="switchAdminTab('settings')" class="pb-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 whitespace-nowrap">
-        Settings
+        Settings & Delivery
       </button>
     </div>
 
@@ -232,7 +232,7 @@
       <div id="adminOrdersList" class="grid grid-cols-1 gap-3 sm:gap-4"></div>
     </div>
 
-    <!-- TAB 3: Admin Store Settings Form -->
+    <!-- TAB 3: Admin Store & Delivery Settings Form -->
     <div id="adminSettingsTab" class="hidden bg-white dark:bg-brand-dark rounded-2xl shadow-sm border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-6 max-w-2xl">
       <form onsubmit="saveStoreSettings(event)" class="space-y-4">
         <div>
@@ -254,8 +254,34 @@
             <input id="settingCurrency" type="text" placeholder="MAD, $, €" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
           </div>
         </div>
+
+        <!-- Per-City Delivery Rates (Pre-filled from Chark Express) -->
+        <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-1">
+            <label class="block text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+              <i class="fa-solid fa-truck-fast text-brand mr-1.5"></i> Chark Express Delivery Rates (Oujda Departure)
+            </label>
+            <button type="button" onclick="resetDefaultCities()" class="text-xs text-brand hover:underline font-medium">Reset to Chark Express List</button>
+          </div>
+          <textarea id="settingDeliveryZones" rows="10" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand"></textarea>
+          <p class="text-xs text-zinc-400">One city per line using <code class="text-brand font-semibold">City Name : Price</code>. Customers can search and pick their city in the cart.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label class="block text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Fallback Rate (Other Towns)</label>
+              <input id="settingFallbackFee" type="number" min="0" step="1" placeholder="44" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+              <p class="text-xs text-zinc-400 mt-1">Applied if a buyer types a smaller village not listed above.</p>
+            </div>
+            <div>
+              <label class="block text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Free Delivery Above (Optional)</label>
+              <input id="settingFreeThreshold" type="number" min="0" step="1" placeholder="e.g. 1000 (0 to disable)" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+              <p class="text-xs text-zinc-400 mt-1">Waives delivery fee when subtotal reaches this amount.</p>
+            </div>
+          </div>
+        </div>
+
         <button type="submit" class="w-full sm:w-auto bg-brand hover:bg-brand-hover text-white px-5 py-3 sm:py-2.5 rounded-xl text-sm font-medium">
-          Save Store Settings
+          Save Store & Delivery Settings
         </button>
       </form>
     </div>
@@ -283,7 +309,6 @@
         <button onclick="closeImageZoom()" class="w-9 h-9 rounded-full bg-zinc-100 dark:bg-brand-surface flex items-center justify-center text-zinc-600 dark:text-zinc-300 text-xl">&times;</button>
       </div>
 
-      <!-- Main Image Viewer with Previous / Next Controls -->
       <div class="bg-zinc-100 dark:bg-brand-darker relative flex items-center justify-center overflow-auto h-64 sm:h-80 p-2 select-none">
         <img id="zoomImage" onclick="toggleZoomScale()" src="" alt="Product Preview" class="max-h-full w-auto object-contain rounded-lg transition-transform duration-200 cursor-zoom-in" />
 
@@ -302,7 +327,6 @@
         </button>
       </div>
 
-      <!-- Thumbnail Strip -->
       <div id="zoomThumbStrip" class="hidden px-4 py-2.5 bg-zinc-50 dark:bg-brand-surface/60 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
 
       <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-brand-dark overflow-y-auto">
@@ -325,20 +349,49 @@
 
   <!-- CART DRAWER MODAL -->
   <div id="cartModal" onclick="if(event.target === this) closeCart()" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-stretch sm:justify-end">
-    <div class="bg-white dark:bg-brand-dark w-full sm:max-w-md h-[88vh] sm:h-full rounded-t-3xl sm:rounded-none flex flex-col shadow-2xl border-t sm:border-t-0 sm:border-l border-zinc-200 dark:border-zinc-800">
+    <div class="bg-white dark:bg-brand-dark w-full sm:max-w-md h-[92vh] sm:h-full rounded-t-3xl sm:rounded-none flex flex-col shadow-2xl border-t sm:border-t-0 sm:border-l border-zinc-200 dark:border-zinc-800">
       <div class="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
         <h3 class="font-bold text-lg text-zinc-900 dark:text-white">Your Order Cart</h3>
         <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-brand-surface flex items-center justify-center text-zinc-500 dark:text-zinc-300 text-xl">&times;</button>
       </div>
+
+      <!-- Free Shipping Progress Banner -->
+      <div id="freeShippingBanner" class="hidden px-4 py-2 bg-orange-50 dark:bg-orange-950/40 border-b border-orange-200/80 dark:border-orange-900/50 text-xs font-medium text-brand flex items-center gap-2">
+        <i class="fa-solid fa-truck-fast"></i>
+        <span id="freeShippingText"></span>
+      </div>
+
       <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
       <div class="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-brand-darker/80 space-y-2.5">
         <input id="customerName" type="text" placeholder="Your Full Name *" class="w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
         <input id="customerPhone" type="tel" placeholder="Your Phone Number (Optional)" class="w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
-        <input id="customerAddress" type="text" placeholder="Delivery City / Address *" class="w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
-        <div class="flex justify-between font-bold text-base pt-1 text-zinc-900 dark:text-white">
-          <span>Total</span>
-          <span id="cartTotal" class="text-brand">0 MAD</span>
+
+        <!-- Searchable City Input with Exact Per-City Fee Lookup -->
+        <div class="relative">
+          <i class="fa-solid fa-city absolute left-3.5 top-3 text-zinc-400 text-xs"></i>
+          <input id="customerCityInput" list="moroccoCitiesList" oninput="updateCartUI()" onchange="updateCartUI()" placeholder="Select or type your City *" autocomplete="off" class="w-full pl-9 pr-3.5 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
+          <datalist id="moroccoCitiesList"></datalist>
         </div>
+
+        <input id="customerAddress" type="text" placeholder="Neighborhood / Street Address *" class="w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
+
+        <!-- Subtotal, City Delivery Fee & Grand Total Breakdown -->
+        <div class="pt-1.5 space-y-1 border-t border-zinc-200/80 dark:border-zinc-800 text-xs sm:text-sm">
+          <div class="flex justify-between text-zinc-500 dark:text-zinc-400">
+            <span>Subtotal</span>
+            <span id="cartSubtotal">0 MAD</span>
+          </div>
+          <div class="flex justify-between text-zinc-500 dark:text-zinc-400">
+            <span>Delivery (<span id="cartDeliveryCityLabel">Select city</span>)</span>
+            <span id="cartDeliveryFee" class="font-medium text-zinc-700 dark:text-zinc-200">—</span>
+          </div>
+          <div class="flex justify-between font-bold text-base pt-1 text-zinc-900 dark:text-white">
+            <span>Total</span>
+            <span id="cartTotal" class="text-brand">0 MAD</span>
+          </div>
+        </div>
+
         <button id="checkoutBtn" onclick="checkoutWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white py-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow">
           <i class="fa-brands fa-whatsapp text-lg"></i> Send Order on WhatsApp
         </button>
@@ -366,7 +419,6 @@
           </div>
         </div>
 
-        <!-- Optional Compare-at Price & Promo Badge -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Old / Compare Price <span class="text-zinc-400 font-normal">(Optional)</span></label>
@@ -392,7 +444,6 @@
           </div>
         </div>
 
-        <!-- Multi-Photo Uploader & URL Adder -->
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Product Photos (Up to 5)</label>
@@ -481,11 +532,89 @@
       appId: "1:802504396504:web:abc289f454a7f4a0e991ad"
     };
 
+    // Official Chark Express Delivery Tariffs (Departure: Oujda)
+    const DEFAULT_DELIVERY_TEXT = [
+      "Store Pickup (Oujda) : 0",
+      "Oujda : 20",
+      "Ahfir : 29",
+      "Beni Drar : 29",
+      "Selouane : 30",
+      "Zeghanghane : 30",
+      "Berkane : 35",
+      "Nador : 35",
+      "Taourirt : 35",
+      "Guercif : 35",
+      "Zaio : 35",
+      "Midar : 35",
+      "Driouch : 35",
+      "Al Aaroui : 35",
+      "Jerada : 35",
+      "Bouarfa : 35",
+      "Saidia : 35",
+      "Casablanca : 39",
+      "Rabat : 39",
+      "Salé : 39",
+      "Temara : 39",
+      "Marrakech : 39",
+      "Tanger : 39",
+      "Fès : 39",
+      "Meknès : 39",
+      "Kénitra : 39",
+      "Mohammedia : 39",
+      "Tétouan : 39",
+      "El Jadida : 39",
+      "Béni Mellal : 39",
+      "Taza : 39",
+      "Settat : 39",
+      "Khouribga : 39",
+      "Safi : 39",
+      "Larache : 39",
+      "Ksar El Kebir : 39",
+      "Ouarzazate : 39",
+      "Tendrara : 39",
+      "Agadir : 45",
+      "Inezgane : 45",
+      "Ait Melloul : 45",
+      "Taroudant : 45",
+      "Tiznit : 45",
+      "Guelmim : 45",
+      "Tan-Tan : 45",
+      "Essaouira : 44",
+      "Chefchaouen : 44",
+      "Al Hoceima : 44",
+      "Errachidia : 44",
+      "Midelt : 44",
+      "Ifrane : 44",
+      "Azrou : 44",
+      "Khémisset : 44",
+      "Khénifra : 44",
+      "Sidi Kacem : 44",
+      "Sidi Slimane : 44",
+      "Berrechid : 44",
+      "Bouskoura : 44",
+      "Dar Bouazza : 44",
+      "Martil : 44",
+      "M'diq : 44",
+      "Fnideq : 44",
+      "Asilah : 44",
+      "Ouazzane : 44",
+      "Zagora : 44",
+      "Tinghir : 44",
+      "Laâyoune : 50",
+      "Dakhla : 50",
+      "Boujdour : 50",
+      "Es-Semara : 50",
+      "Tarfaya : 50"
+    ].join("\n");
+
     const DEFAULT_SETTINGS = {
       storeName: "PROGEAR",
       tagline: "Select your favorite tools and equipment, customize your quantities, and send your order directly to us on WhatsApp.",
       whatsappNumber: "212600000000",
-      currency: "MAD"
+      currency: "MAD",
+      deliveryZonesText: DEFAULT_DELIVERY_TEXT,
+      fallbackDeliveryFee: 44,
+      freeShippingThreshold: 0
     };
 
     const DEFAULT_PRODUCTS = [
@@ -516,6 +645,69 @@
     let activeGalleryImages = [];
     let activeGalleryIndex = 0;
     const MAX_PHOTOS = 5;
+
+    function normalizeText(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function parseDeliveryZones(text) {
+      const raw = (text && text.trim()) ? text : DEFAULT_DELIVERY_TEXT;
+      const zones = raw.split("\n").map(line => {
+        const parts = line.split(":");
+        if (parts.length < 2) return null;
+        const name = parts.slice(0, -1).join(":").trim();
+        const fee = parseFloat(parts[parts.length - 1].trim());
+        if (!name || isNaN(fee)) return null;
+        return { name, fee: Math.max(0, fee) };
+      }).filter(Boolean);
+
+      return zones.length ? zones : [{ name: "Oujda", fee: 20 }];
+    }
+
+    function populateCityDatalist() {
+      const datalist = document.getElementById("moroccoCitiesList");
+      if (!datalist) return;
+      const zones = parseDeliveryZones(storeSettings.deliveryZonesText);
+      datalist.innerHTML = zones.map(z => {
+        const feeText = z.fee === 0 ? "Free" : `${z.fee} ${storeSettings.currency}`;
+        return `<option value="${z.name}">${z.name} — ${feeText}</option>`;
+      }).join("");
+    }
+
+    function resetDefaultCities() {
+      if (!confirm("Replace the city delivery list with the default Chark Express rates?")) return;
+      document.getElementById("settingDeliveryZones").value = DEFAULT_DELIVERY_TEXT;
+      document.getElementById("settingFallbackFee").value = 44;
+    }
+
+    function resolveCityDelivery(subtotal) {
+      const inputEl = document.getElementById("customerCityInput");
+      const rawCity = inputEl ? inputEl.value.trim() : "";
+      if (!rawCity) {
+        return { selected: false, name: "Select city", fee: 0, waived: false };
+      }
+
+      const zones = parseDeliveryZones(storeSettings.deliveryZonesText);
+      const normInput = normalizeText(rawCity);
+
+      let match = zones.find(z => normalizeText(z.name) === normInput);
+      if (!match && normInput.length >= 3) {
+        match = zones.find(z => normalizeText(z.name).startsWith(normInput));
+      }
+
+      const cityName = match ? match.name : rawCity;
+      const baseFee = match ? match.fee : (Number(storeSettings.fallbackDeliveryFee) || 44);
+      const threshold = Number(storeSettings.freeShippingThreshold) || 0;
+
+      if (threshold > 0 && subtotal >= threshold) {
+        return { selected: true, name: cityName, fee: 0, waived: true };
+      }
+      return { selected: true, name: cityName, fee: baseFee, waived: false };
+    }
 
     function getProductImages(p) {
       if (Array.isArray(p.images) && p.images.length > 0) return p.images;
@@ -611,6 +803,11 @@
       document.getElementById("settingTagline").value = storeSettings.tagline;
       document.getElementById("settingWhatsapp").value = storeSettings.whatsappNumber;
       document.getElementById("settingCurrency").value = storeSettings.currency;
+      document.getElementById("settingDeliveryZones").value = storeSettings.deliveryZonesText || DEFAULT_DELIVERY_TEXT;
+      document.getElementById("settingFallbackFee").value = storeSettings.fallbackDeliveryFee ?? 44;
+      document.getElementById("settingFreeThreshold").value = storeSettings.freeShippingThreshold || "";
+
+      populateCityDatalist();
       renderProducts();
       updateCartUI();
       updateDashboardStats();
@@ -815,7 +1012,7 @@
       if (e.key === "ArrowRight") stepGallery(1);
     });
 
-    // --- CART & CHECKOUT ---
+    // --- CART & CHECKOUT WITH CHARK EXPRESS CITY FEES ---
     function addToCart(id) {
       const item = products.find(p => p.id === id);
       if (!item) return;
@@ -836,16 +1033,46 @@
 
     function updateCartUI() {
       const totalItems = cart.reduce((s, i) => s + i.qty, 0);
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const delivery = cart.length
+        ? resolveCityDelivery(subtotal)
+        : { selected: false, name: "Select city", fee: 0, waived: false };
+      const grandTotal = subtotal + delivery.fee;
 
       document.getElementById("cartCount").textContent = totalItems;
-      document.getElementById("cartTotal").textContent = `${total} ${storeSettings.currency}`;
+      document.getElementById("cartSubtotal").textContent = `${subtotal} ${storeSettings.currency}`;
+      document.getElementById("cartDeliveryCityLabel").textContent = delivery.name;
+
+      if (!cart.length || !delivery.selected) {
+        document.getElementById("cartDeliveryFee").textContent = "—";
+      } else if (delivery.fee === 0) {
+        document.getElementById("cartDeliveryFee").textContent = delivery.waived ? "FREE (Unlocked!)" : "Free";
+      } else {
+        document.getElementById("cartDeliveryFee").textContent = `${delivery.fee} ${storeSettings.currency}`;
+      }
+
+      document.getElementById("cartTotal").textContent = `${grandTotal} ${storeSettings.currency}`;
+
+      // Free Shipping Progress Banner
+      const threshold = Number(storeSettings.freeShippingThreshold) || 0;
+      const bannerEl = document.getElementById("freeShippingBanner");
+      if (threshold > 0 && cart.length > 0) {
+        bannerEl.classList.remove("hidden");
+        if (subtotal >= threshold) {
+          document.getElementById("freeShippingText").textContent = `You unlocked FREE delivery!`;
+        } else {
+          const diff = threshold - subtotal;
+          document.getElementById("freeShippingText").textContent = `Add ${diff} ${storeSettings.currency} more for FREE delivery!`;
+        }
+      } else {
+        bannerEl.classList.add("hidden");
+      }
 
       const floatingBar = document.getElementById("mobileFloatingCart");
       if (totalItems > 0 && document.getElementById("adminView").classList.contains("hidden")) {
         floatingBar.classList.remove("hidden");
         document.getElementById("floatingCartCount").textContent = totalItems;
-        document.getElementById("floatingCartTotal").textContent = `${total} ${storeSettings.currency}`;
+        document.getElementById("floatingCartTotal").textContent = `${grandTotal} ${storeSettings.currency}`;
       } else {
         floatingBar.classList.add("hidden");
       }
@@ -878,23 +1105,37 @@
       updateCartUI();
     }
 
-    function openCart() { document.getElementById("cartModal").classList.remove("hidden"); }
+    function openCart() {
+      populateCityDatalist();
+      updateCartUI();
+      document.getElementById("cartModal").classList.remove("hidden");
+    }
     function closeCart() { document.getElementById("cartModal").classList.add("hidden"); }
 
     async function checkoutWhatsApp() {
       if (!cart.length) return alert("Your cart is empty.");
       const name = document.getElementById("customerName").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
-      const addr = document.getElementById("customerAddress").value.trim();
-      if (!name || !addr) return alert("Please enter your name and delivery address.");
+      const cityRaw = document.getElementById("customerCityInput").value.trim();
+      const street = document.getElementById("customerAddress").value.trim();
+      if (!name || !cityRaw || !street) {
+        return alert("Please enter your name, city, and street address.");
+      }
 
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const delivery = resolveCityDelivery(subtotal);
+      const grandTotal = subtotal + delivery.fee;
+      const fullAddress = `${delivery.name} — ${street}`;
+
       const orderRecord = {
         customerName: name,
         customerPhone: phone || "Via WhatsApp",
-        customerAddress: addr,
+        customerAddress: fullAddress,
+        deliveryZone: delivery.name,
+        deliveryFee: delivery.fee,
+        subtotal: subtotal,
         items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
-        total: total,
+        total: grandTotal,
         currency: storeSettings.currency,
         status: "Pending",
         createdAt: Date.now()
@@ -918,8 +1159,12 @@
         return `• ${i.name} (x${i.qty}) - ${i.price * i.qty} ${storeSettings.currency}${imgLine}`;
       }).join("\n\n");
 
+      const deliveryLine = delivery.fee === 0
+        ? `Free (${delivery.name})`
+        : `${delivery.fee} ${storeSettings.currency} (${delivery.name})`;
+
       const phoneLine = phone ? `\n*Phone:* ${phone}` : "";
-      const msg = `Hello *${storeSettings.storeName}*, I would like to place an order:\n\n${lines}\n\n*Total:* ${total} ${storeSettings.currency}\n*Name:* ${name}${phoneLine}\n*Address:* ${addr}`;
+      const msg = `Hello *${storeSettings.storeName}*, I would like to place an order:\n\n${lines}\n\n*Subtotal:* ${subtotal} ${storeSettings.currency}\n*Delivery:* ${deliveryLine}\n*Total:* ${grandTotal} ${storeSettings.currency}\n*Name:* ${name}${phoneLine}\n*Address:* ${fullAddress}`;
       const waUrl = `https://wa.me/${storeSettings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
       window.location.href = waUrl;
     }
@@ -1087,7 +1332,11 @@
       container.innerHTML = orders.map(o => {
         const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString() : "Recent";
         const isConfirmed = o.status === "Confirmed";
-        const itemsHtml = (o.items || []).map(i => `<li class="text-xs text-zinc-600 dark:text-zinc-300">• <strong>${i.qty}×</strong> ${i.name} (${i.price * i.qty} ${o.currency || storeSettings.currency})</li>`).join("");
+        const cur = o.currency || storeSettings.currency;
+        const itemsHtml = (o.items || []).map(i => `<li class="text-xs text-zinc-600 dark:text-zinc-300">• <strong>${i.qty}×</strong> ${i.name} (${i.price * i.qty} ${cur})</li>`).join("");
+        const deliveryInfo = typeof o.deliveryFee === "number"
+          ? `<span class="text-[11px] text-zinc-400">(Includes ${o.deliveryFee === 0 ? "Free" : o.deliveryFee + " " + cur} delivery)</span>`
+          : "";
 
         return `
         <div class="bg-white dark:bg-brand-dark rounded-2xl shadow-sm border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
@@ -1102,7 +1351,10 @@
           </div>
 
           <div class="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 border-zinc-100 dark:border-zinc-800 pt-3 md:pt-0">
-            <span class="font-bold text-base sm:text-lg text-brand">${o.total} ${o.currency || storeSettings.currency}</span>
+            <div class="flex flex-col md:items-end">
+              <span class="font-bold text-base sm:text-lg text-brand">${o.total} ${cur}</span>
+              ${deliveryInfo}
+            </div>
             <div class="flex items-center gap-2">
               ${!isConfirmed ? `
                 <button onclick="confirmOrder('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
@@ -1353,11 +1605,16 @@
 
     async function saveStoreSettings(e) {
       e.preventDefault();
+      const fallbackRaw = parseFloat(document.getElementById("settingFallbackFee").value);
+      const thresholdRaw = parseFloat(document.getElementById("settingFreeThreshold").value);
       const updated = {
         storeName: document.getElementById("settingStoreName").value.trim(),
         tagline: document.getElementById("settingTagline").value.trim(),
         whatsappNumber: document.getElementById("settingWhatsapp").value.trim(),
-        currency: document.getElementById("settingCurrency").value.trim()
+        currency: document.getElementById("settingCurrency").value.trim(),
+        deliveryZonesText: document.getElementById("settingDeliveryZones").value.trim() || DEFAULT_DELIVERY_TEXT,
+        fallbackDeliveryFee: (!isNaN(fallbackRaw) && fallbackRaw >= 0) ? fallbackRaw : 44,
+        freeShippingThreshold: (!isNaN(thresholdRaw) && thresholdRaw > 0) ? thresholdRaw : 0
       };
       try {
         if (useCloud) await db.collection("config").doc("store").set(updated);
@@ -1366,7 +1623,7 @@
           localStorage.setItem("wa_store_settings", JSON.stringify(storeSettings));
           applySettingsUI();
         }
-        alert("Store settings saved!");
+        alert("Store & delivery settings saved!");
       } catch (err) {
         alert("Settings error: " + err.message);
       }
