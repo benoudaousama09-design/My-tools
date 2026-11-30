@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>MYTOOL — Hardware & Equipment</title>
+  <title>PROGEAR — Hardware & Equipment</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='40' fill='%23ffffff'/%3E%3Cg fill='%23181a1f'%3E%3Ccircle cx='100' cy='100' r='58'/%3E%3Crect x='91' y='26' width='18' height='24' rx='4'/%3E%3Crect x='91' y='150' width='18' height='24' rx='4'/%3E%3Crect x='26' y='91' width='24' height='18' rx='4'/%3E%3Crect x='150' y='91' width='24' height='18' rx='4'/%3E%3Crect x='91' y='26' width='18' height='24' rx='4' transform='rotate(45 100 100)'/%3E%3Crect x='91' y='150' width='18' height='24' rx='4' transform='rotate(45 100 100)'/%3E%3Crect x='26' y='91' width='24' height='18' rx='4' transform='rotate(45 100 100)'/%3E%3Crect x='150' y='91' width='24' height='18' rx='4' transform='rotate(45 100 100)'/%3E%3C/g%3E%3Cpolygon points='100,72 124,86 124,114 100,128 76,114 76,86' fill='%23ffffff'/%3E%3Cpolygon points='100,84 114,92 114,108 100,116 86,108 86,92' fill='%23f26513'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,7 +32,6 @@
   </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
-    /* Hide scrollbar for horizontal category pills on mobile */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -50,7 +49,7 @@
   <!-- Top Store Header -->
   <header class="bg-[#f5f3ef] dark:bg-brand-dark shadow-sm dark:shadow-black/40 border-b border-zinc-200/90 dark:border-zinc-800 sticky top-0 z-30 transition-colors">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
-      <!-- Industrial Logo Lockup (Gear + Condensed Wordmark + Orange Bar HARDWARE) -->
+      <!-- Industrial Logo Lockup -->
       <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         <div class="w-11 h-11 sm:w-13 sm:h-13 shrink-0 flex items-center justify-center">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full">
@@ -70,7 +69,7 @@
           </svg>
         </div>
         <div class="min-w-0 flex flex-col justify-center">
-          <h1 id="headerStoreName" class="font-display font-bold uppercase tracking-wide text-2xl sm:text-3xl text-[#181a1f] dark:text-white leading-[0.95] truncate">MYTOOL</h1>
+          <h1 id="headerStoreName" class="font-display font-bold uppercase tracking-wide text-2xl sm:text-3xl text-[#181a1f] dark:text-white leading-[0.95] truncate">PROGEAR</h1>
           <div class="flex items-center gap-1.5 sm:gap-2 mt-1">
             <span class="w-4 sm:w-6 h-[3px] bg-brand rounded-full shrink-0"></span>
             <span class="font-display font-semibold uppercase tracking-[0.28em] text-[10px] sm:text-xs text-[#181a1f] dark:text-zinc-300 leading-none truncate">HARDWARE</span>
@@ -96,13 +95,13 @@
 
   <!-- PUBLIC STOREFRONT VIEW -->
   <main id="storefrontView" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-8">
-    <!-- Industrial Charcoal & Safety Orange Hero Banner -->
+    <!-- Hero Banner -->
     <div class="relative overflow-hidden bg-gradient-to-br from-[#181a1f] via-[#23262e] to-[#c94b06] dark:from-[#181a1f] dark:via-[#20232b] dark:to-[#9e3904] rounded-2xl p-4 sm:p-8 md:p-10 text-white mb-4 sm:mb-8 shadow-md border border-zinc-800">
       <div class="relative z-10">
         <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-brand/20 text-orange-300 border border-brand/40 px-2.5 py-0.5 rounded-full mb-2">
           <i class="fa-solid fa-gear"></i> Pro Tools & Hardware
         </span>
-        <h2 id="heroStoreTitle" class="font-display font-bold uppercase tracking-wide text-2xl sm:text-4xl md:text-5xl mb-1.5 sm:mb-2">WELCOME TO MYTOOL</h2>
+        <h2 id="heroStoreTitle" class="font-display font-bold uppercase tracking-wide text-2xl sm:text-4xl md:text-5xl mb-1.5 sm:mb-2">WELCOME TO PROGEAR</h2>
         <p id="heroTagline" class="text-zinc-200 text-xs sm:text-sm md:text-base max-w-xl leading-relaxed">Select your favorite tools and equipment, customize your quantities, and send your order directly to us on WhatsApp.</p>
       </div>
     </div>
@@ -116,11 +115,11 @@
       <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </div>
 
-    <!-- Product Grid: 2 Columns on Mobile, 3 on Desktop -->
+    <!-- Product Grid -->
     <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6"></div>
   </main>
 
-  <!-- FLOATING MOBILE CART BAR (Appears when cart has items) -->
+  <!-- FLOATING MOBILE CART BAR -->
   <div id="mobileFloatingCart" class="hidden sm:hidden fixed bottom-3 left-3 right-3 z-30">
     <button onclick="openCart()" class="w-full bg-brand active:bg-brand-hover text-white px-4 py-3.5 rounded-2xl shadow-xl flex items-center justify-between font-semibold text-sm">
       <div class="flex items-center gap-2">
@@ -148,6 +147,42 @@
         <button onclick="logoutAdmin()" class="bg-zinc-200 dark:bg-brand-surface hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
           Logout
         </button>
+      </div>
+    </div>
+
+    <!-- SALES & REVENUE SUMMARY BAR (3 Stat Cards) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-5 sm:mb-6">
+      <div class="bg-white dark:bg-brand-dark rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400">Total Revenue</p>
+          <p id="statTotalRevenue" class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white mt-1">0 MAD</p>
+          <p id="statConfirmedCount" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">0 confirmed orders</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-coins"></i>
+        </div>
+      </div>
+
+      <div onclick="switchAdminTab('orders')" class="cursor-pointer bg-white dark:bg-brand-dark rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 hover:border-brand/50 shadow-sm flex items-center justify-between transition">
+        <div>
+          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400">Pending Orders</p>
+          <p id="statPendingOrders" class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white mt-1">0</p>
+          <p class="text-[11px] text-brand font-medium mt-0.5">Awaiting confirmation</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-orange-50 dark:bg-orange-950/60 text-brand flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+      </div>
+
+      <div onclick="switchAdminTab('products')" class="cursor-pointer bg-white dark:bg-brand-dark rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 hover:border-amber-500/50 shadow-sm flex items-center justify-between transition">
+        <div>
+          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400">Low Stock Alerts</p>
+          <p id="statLowStock" class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white mt-1">0</p>
+          <p id="statLowStockSub" class="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-0.5">5 units or fewer left</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
       </div>
     </div>
 
@@ -229,31 +264,46 @@
   <!-- Footer -->
   <footer class="bg-brand-dark dark:bg-black text-zinc-400 py-5 sm:py-6 mt-8 sm:mt-12 border-t border-zinc-800">
     <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-      <p id="footerCopy">© 2026 MYTOOL. All rights reserved.</p>
+      <p id="footerCopy">© 2026 PROGEAR. All rights reserved.</p>
       <button onclick="openLoginModal()" class="text-zinc-400 hover:text-brand flex items-center gap-1.5 py-1 px-2 transition">
         <i class="fa-solid fa-lock"></i> Admin Login
       </button>
     </div>
   </footer>
 
-  <!-- PRODUCT IMAGE ZOOM / QUICK VIEW MODAL -->
+  <!-- PRODUCT IMAGE GALLERY & ZOOM MODAL -->
   <div id="imageZoomModal" onclick="if(event.target === this) closeImageZoom()" class="hidden fixed inset-0 bg-black/80 z-50 flex items-end sm:items-center justify-center sm:p-4 backdrop-blur-sm">
     <div class="bg-white dark:bg-brand-dark rounded-t-3xl sm:rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl border-t sm:border border-zinc-200 dark:border-zinc-800 flex flex-col max-h-[92vh]">
       <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-zinc-200 dark:border-zinc-800">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span id="zoomCategory" class="text-xs font-semibold text-brand uppercase tracking-wide"></span>
           <span id="zoomStockBadge" class="text-xs px-2 py-0.5 rounded-full font-medium"></span>
+          <span id="zoomPromoBadge" class="hidden text-xs px-2 py-0.5 rounded-full font-bold bg-rose-600 text-white uppercase tracking-wide"></span>
         </div>
         <button onclick="closeImageZoom()" class="w-9 h-9 rounded-full bg-zinc-100 dark:bg-brand-surface flex items-center justify-center text-zinc-600 dark:text-zinc-300 text-xl">&times;</button>
       </div>
 
-      <div class="bg-zinc-100 dark:bg-brand-darker relative flex items-center justify-center overflow-auto max-h-[48vh] sm:max-h-[55vh] p-2">
-        <img id="zoomImage" onclick="toggleZoomScale()" src="" alt="Product Preview" class="max-h-[45vh] sm:max-h-[52vh] w-auto object-contain rounded-lg transition-transform duration-200 cursor-zoom-in" />
+      <!-- Main Image Viewer with Previous / Next Controls -->
+      <div class="bg-zinc-100 dark:bg-brand-darker relative flex items-center justify-center overflow-auto h-64 sm:h-80 p-2 select-none">
+        <img id="zoomImage" onclick="toggleZoomScale()" src="" alt="Product Preview" class="max-h-full w-auto object-contain rounded-lg transition-transform duration-200 cursor-zoom-in" />
+
+        <button id="zoomPrevBtn" onclick="stepGallery(-1)" aria-label="Previous Photo" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center shadow transition">
+          <i class="fa-solid fa-chevron-left text-xs"></i>
+        </button>
+        <button id="zoomNextBtn" onclick="stepGallery(1)" aria-label="Next Photo" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center shadow transition">
+          <i class="fa-solid fa-chevron-right text-xs"></i>
+        </button>
+
+        <span id="zoomCounterBadge" class="hidden absolute top-3 left-3 bg-black/70 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">1 / 1</span>
+
         <button onclick="toggleZoomScale()" class="absolute bottom-3 right-3 bg-black/75 hover:bg-black/90 text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow">
           <i id="zoomIcon" class="fa-solid fa-magnifying-glass-plus"></i>
           <span id="zoomLabel">Zoom In</span>
         </button>
       </div>
+
+      <!-- Thumbnail Strip -->
+      <div id="zoomThumbStrip" class="hidden px-4 py-2.5 bg-zinc-50 dark:bg-brand-surface/60 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
 
       <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-brand-dark overflow-y-auto">
         <div class="space-y-1 flex-1">
@@ -261,7 +311,10 @@
           <p id="zoomDesc" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed"></p>
         </div>
         <div class="flex items-center justify-between sm:flex-col sm:items-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-100 dark:border-zinc-800">
-          <span id="zoomPrice" class="font-bold text-lg sm:text-xl text-zinc-900 dark:text-white"></span>
+          <div class="flex items-baseline gap-2">
+            <span id="zoomOldPrice" class="hidden text-xs sm:text-sm text-zinc-400 line-through font-medium"></span>
+            <span id="zoomPrice" class="font-bold text-lg sm:text-xl text-zinc-900 dark:text-white"></span>
+          </div>
           <button id="zoomAddBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
             <i class="fa-solid fa-plus"></i> Add to Cart
           </button>
@@ -308,10 +361,25 @@
             <input id="prodName" type="text" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Price *</label>
+            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Sale Price *</label>
             <input id="prodPrice" type="number" step="0.01" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
           </div>
         </div>
+
+        <!-- Optional Compare-at Price & Promo Badge -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Old / Compare Price <span class="text-zinc-400 font-normal">(Optional)</span></label>
+            <input id="prodOldPrice" type="number" step="0.01" placeholder="e.g. 750" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+            <p class="text-[11px] text-zinc-400 mt-0.5">Shows strikethrough & auto % off.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Promo Badge <span class="text-zinc-400 font-normal">(Optional)</span></label>
+            <input id="prodPromoBadge" type="text" maxlength="16" placeholder="e.g. BESTSELLER, BUNDLE" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+            <p class="text-[11px] text-zinc-400 mt-0.5">Leave blank to auto-show -% if discounted.</p>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Category *</label>
@@ -323,17 +391,26 @@
             <p class="text-[11px] text-zinc-400 mt-0.5">Set to 0 to mark as Sold Out.</p>
           </div>
         </div>
+
+        <!-- Multi-Photo Uploader & URL Adder -->
         <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Product Image (Paste URL or Upload Photo)</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Product Photos (Up to 5)</label>
+            <span id="photoCountLabel" class="text-[11px] text-zinc-400">0 / 5 photos</span>
+          </div>
           <div class="flex gap-2">
-            <input id="prodImage" type="text" placeholder="https://... or upload photo" class="flex-1 bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
-            <label class="cursor-pointer bg-zinc-100 dark:bg-brand-surface hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border border-zinc-300 dark:border-zinc-700 shrink-0">
-              <i class="fa-solid fa-upload"></i> Upload
-              <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+            <input id="prodImageUrlInput" type="text" placeholder="Paste image URL & click Add..." class="flex-1 bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+            <button type="button" onclick="addImageUrl()" class="bg-zinc-200 dark:bg-brand-surface hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 px-3 py-2.5 rounded-xl text-xs font-semibold shrink-0">
+              Add URL
+            </button>
+            <label class="cursor-pointer bg-brand hover:bg-brand-hover text-white px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-images"></i> Upload
+              <input type="file" accept="image/*" multiple onchange="handleMultiImageUpload(event)" class="hidden" />
             </label>
           </div>
-          <img id="imagePreview" class="hidden mt-2 h-24 w-24 object-cover rounded-xl border dark:border-zinc-700" />
+          <div id="multiImagePreviewGrid" class="mt-2.5 flex flex-wrap gap-2"></div>
         </div>
+
         <div>
           <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Description *</label>
           <textarea id="prodDesc" rows="3" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand"></textarea>
@@ -405,14 +482,25 @@
     };
 
     const DEFAULT_SETTINGS = {
-      storeName: "MYTOOL",
+      storeName: "PROGEAR",
       tagline: "Select your favorite tools and equipment, customize your quantities, and send your order directly to us on WhatsApp.",
       whatsappNumber: "212600000000",
       currency: "MAD"
     };
 
     const DEFAULT_PRODUCTS = [
-      { id: "sample-1", name: "Cordless Hammer Drill 20V", price: 650, category: "Power Tools", stockQty: 12, image: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600", description: "Heavy-duty brushless drill with 2 batteries." }
+      {
+        id: "sample-1",
+        name: "Cordless Hammer Drill 20V",
+        price: 650,
+        oldPrice: 750,
+        promoBadge: "BESTSELLER",
+        category: "Power Tools",
+        stockQty: 12,
+        image: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600",
+        images: ["https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600"],
+        description: "Heavy-duty brushless drill with 2 batteries."
+      }
     ];
 
     let useCloud = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
@@ -424,9 +512,49 @@
     let selectedCategory = "ALL";
     let isZoomedIn = false;
 
+    let modalImages = [];
+    let activeGalleryImages = [];
+    let activeGalleryIndex = 0;
+    const MAX_PHOTOS = 5;
+
+    function getProductImages(p) {
+      if (Array.isArray(p.images) && p.images.length > 0) return p.images;
+      if (p.image) return [p.image];
+      return ["https://placehold.co/600x400?text=Product"];
+    }
+
     function getStockCount(p) {
       if (typeof p.stockQty === "number") return p.stockQty;
       return p.inStock === false ? 0 : 10;
+    }
+
+    function getPromoTag(p) {
+      if (p.promoBadge && p.promoBadge.trim()) return p.promoBadge.trim();
+      if (p.oldPrice && p.oldPrice > p.price) {
+        const pct = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+        if (pct > 0) return `-${pct}%`;
+      }
+      return "";
+    }
+
+    function updateDashboardStats() {
+      const confirmedOrders = orders.filter(o => o.status === "Confirmed");
+      const pendingOrders = orders.filter(o => o.status !== "Confirmed");
+      const totalRevenue = confirmedOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+      const lowStockItems = products.filter(p => {
+        const s = getStockCount(p);
+        return s > 0 && s <= 5;
+      });
+      const soldOutItems = products.filter(p => getStockCount(p) === 0);
+
+      document.getElementById("statTotalRevenue").textContent = `${totalRevenue} ${storeSettings.currency}`;
+      document.getElementById("statConfirmedCount").textContent = `${confirmedOrders.length} confirmed order${confirmedOrders.length === 1 ? "" : "s"}`;
+      document.getElementById("statPendingOrders").textContent = pendingOrders.length;
+      document.getElementById("statLowStock").textContent = lowStockItems.length;
+      document.getElementById("statLowStockSub").textContent = soldOutItems.length > 0
+        ? `5 or fewer left (${soldOutItems.length} sold out)`
+        : "5 units or fewer left";
     }
 
     if (useCloud) {
@@ -453,11 +581,13 @@
         products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderProducts();
         renderAdminTable();
+        updateDashboardStats();
       });
 
       db.collection("orders").orderBy("createdAt", "desc").onSnapshot(snap => {
         orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderOrdersList();
+        updateDashboardStats();
       });
     } else {
       storeSettings = JSON.parse(localStorage.getItem("wa_store_settings")) || { ...DEFAULT_SETTINGS };
@@ -467,6 +597,7 @@
       renderProducts();
       renderAdminTable();
       renderOrdersList();
+      updateDashboardStats();
     }
 
     function applySettingsUI() {
@@ -482,6 +613,7 @@
       document.getElementById("settingCurrency").value = storeSettings.currency;
       renderProducts();
       updateCartUI();
+      updateDashboardStats();
     }
 
     function selectCategory(cat) {
@@ -511,6 +643,10 @@
       document.getElementById("productGrid").innerHTML = filtered.map(p => {
         const stock = getStockCount(p);
         const available = stock > 0;
+        const imgs = getProductImages(p);
+        const promoTag = getPromoTag(p);
+        const hasDiscount = p.oldPrice && p.oldPrice > p.price;
+
         const stockLabel = !available ? "Sold Out" : (stock <= 5 ? `${stock} left` : `${stock} in stock`);
         const badgeStyle = !available
           ? "bg-red-600/95 text-white"
@@ -518,11 +654,28 @@
             ? "bg-brand text-white"
             : "bg-brand-dark/80 text-white");
 
+        const promoBadgeHtml = promoTag
+          ? `<span class="absolute top-2 right-2 bg-rose-600 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold uppercase tracking-wide shadow-sm">${promoTag}</span>`
+          : "";
+
+        const multiBadge = imgs.length > 1
+          ? `<span class="absolute bottom-2 left-2 bg-black/70 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-medium backdrop-blur-sm flex items-center gap-1"><i class="fa-regular fa-images"></i> ${imgs.length}</span>`
+          : "";
+
+        const priceHtml = hasDiscount
+          ? `<div class="flex flex-col leading-tight">
+              <span class="text-[11px] sm:text-xs text-zinc-400 line-through">${p.oldPrice} ${storeSettings.currency}</span>
+              <span class="font-bold text-sm sm:text-lg text-zinc-900 dark:text-white">${p.price} <span class="text-xs font-semibold text-brand">${storeSettings.currency}</span></span>
+            </div>`
+          : `<span class="font-bold text-sm sm:text-lg text-zinc-900 dark:text-white">${p.price} <span class="text-xs font-semibold text-brand">${storeSettings.currency}</span></span>`;
+
         return `
         <div class="bg-white dark:bg-brand-dark rounded-2xl shadow-sm border border-zinc-200/80 dark:border-zinc-800 overflow-hidden flex flex-col group transition-colors hover:border-brand/50">
           <div onclick="openImageZoom('${p.id}')" class="relative h-36 sm:h-52 w-full bg-zinc-100 dark:bg-brand-surface overflow-hidden cursor-zoom-in">
-            <img src="${p.image || 'https://placehold.co/600x400?text=Product'}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            <img src="${imgs[0]}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" />
             <span class="absolute top-2 left-2 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-semibold backdrop-blur-sm ${badgeStyle}">${stockLabel}</span>
+            ${promoBadgeHtml}
+            ${multiBadge}
             <span class="hidden sm:flex absolute bottom-2.5 right-2.5 bg-brand-dark/80 text-white text-xs px-2.5 py-1 rounded-full opacity-0 group-hover:opacity-100 transition items-center gap-1">
               <i class="fa-solid fa-expand"></i> View
             </span>
@@ -532,7 +685,7 @@
             <h3 onclick="openImageZoom('${p.id}')" class="font-bold text-zinc-900 dark:text-white text-sm sm:text-lg leading-snug mb-1 cursor-pointer hover:text-brand transition line-clamp-2">${p.name}</h3>
             <p class="text-zinc-500 dark:text-zinc-400 text-xs sm:text-sm mb-3 sm:mb-4 flex-1 line-clamp-2">${p.description}</p>
             <div class="flex items-center justify-between gap-1.5 pt-2.5 sm:pt-3 border-t border-zinc-100 dark:border-zinc-800">
-              <span class="font-bold text-sm sm:text-lg text-zinc-900 dark:text-white">${p.price} <span class="text-xs font-semibold text-brand">${storeSettings.currency}</span></span>
+              ${priceHtml}
               <button onclick="addToCart('${p.id}')" ${!available ? "disabled" : ""} class="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 ${available ? 'bg-brand hover:bg-brand-hover active:scale-95 text-white' : 'bg-zinc-200 dark:bg-brand-surface text-zinc-400 dark:text-zinc-600 cursor-not-allowed'}">
                 <i class="fa-solid fa-plus"></i> <span class="hidden xs:inline sm:inline ml-0.5">Add</span>
               </button>
@@ -542,11 +695,14 @@
       `}).join("");
     }
 
+    // --- PRODUCT GALLERY & ZOOM LOGIC ---
     function openImageZoom(id) {
       const p = products.find(x => x.id === id);
       if (!p) return;
       const stock = getStockCount(p);
       const available = stock > 0;
+      const promoTag = getPromoTag(p);
+      const hasDiscount = p.oldPrice && p.oldPrice > p.price;
       const stockLabel = !available ? "Sold Out" : (stock <= 5 ? `Only ${stock} left` : `In Stock (${stock})`);
       const badgeStyle = !available
         ? "bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400"
@@ -554,21 +710,32 @@
           ? "bg-orange-50 dark:bg-orange-950/60 text-brand"
           : "bg-zinc-100 dark:bg-brand-surface text-zinc-700 dark:text-zinc-300");
 
-      isZoomedIn = false;
-      const imgEl = document.getElementById("zoomImage");
-      imgEl.src = p.image || "https://placehold.co/600x400?text=Product";
-      imgEl.style.transform = "scale(1)";
-      imgEl.className = "max-h-[45vh] sm:max-h-[52vh] w-auto object-contain rounded-lg transition-transform duration-200 cursor-zoom-in";
-      document.getElementById("zoomIcon").className = "fa-solid fa-magnifying-glass-plus";
-      document.getElementById("zoomLabel").textContent = "Zoom In";
+      activeGalleryImages = getProductImages(p);
+      activeGalleryIndex = 0;
 
       document.getElementById("zoomCategory").textContent = p.category;
       const badgeEl = document.getElementById("zoomStockBadge");
       badgeEl.textContent = stockLabel;
       badgeEl.className = `text-xs px-2 py-0.5 rounded-full font-medium ${badgeStyle}`;
 
+      const promoEl = document.getElementById("zoomPromoBadge");
+      if (promoTag) {
+        promoEl.textContent = promoTag;
+        promoEl.classList.remove("hidden");
+      } else {
+        promoEl.classList.add("hidden");
+      }
+
       document.getElementById("zoomTitle").textContent = p.name;
       document.getElementById("zoomDesc").textContent = p.description;
+
+      const oldPriceEl = document.getElementById("zoomOldPrice");
+      if (hasDiscount) {
+        oldPriceEl.textContent = `${p.oldPrice} ${storeSettings.currency}`;
+        oldPriceEl.classList.remove("hidden");
+      } else {
+        oldPriceEl.classList.add("hidden");
+      }
       document.getElementById("zoomPrice").textContent = `${p.price} ${storeSettings.currency}`;
 
       const addBtn = document.getElementById("zoomAddBtn");
@@ -579,7 +746,52 @@
         closeImageZoom();
       };
 
+      renderGallerySlide();
       document.getElementById("imageZoomModal").classList.remove("hidden");
+    }
+
+    function renderGallerySlide() {
+      isZoomedIn = false;
+      const imgEl = document.getElementById("zoomImage");
+      imgEl.src = activeGalleryImages[activeGalleryIndex];
+      imgEl.style.transform = "scale(1)";
+      imgEl.className = "max-h-full w-auto object-contain rounded-lg transition-transform duration-200 cursor-zoom-in";
+      document.getElementById("zoomIcon").className = "fa-solid fa-magnifying-glass-plus";
+      document.getElementById("zoomLabel").textContent = "Zoom In";
+
+      const hasMultiple = activeGalleryImages.length > 1;
+      document.getElementById("zoomPrevBtn").classList.toggle("hidden", !hasMultiple);
+      document.getElementById("zoomNextBtn").classList.toggle("hidden", !hasMultiple);
+
+      const counterEl = document.getElementById("zoomCounterBadge");
+      counterEl.classList.toggle("hidden", !hasMultiple);
+      if (hasMultiple) {
+        counterEl.textContent = `${activeGalleryIndex + 1} / ${activeGalleryImages.length}`;
+      }
+
+      const stripEl = document.getElementById("zoomThumbStrip");
+      stripEl.classList.toggle("hidden", !hasMultiple);
+      if (hasMultiple) {
+        stripEl.innerHTML = activeGalleryImages.map((src, idx) => {
+          const isSelected = idx === activeGalleryIndex;
+          return `
+            <button type="button" onclick="selectGallerySlide(${idx})" class="w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 transition ${isSelected ? 'border-brand scale-105 shadow-sm' : 'border-transparent opacity-65 hover:opacity-100'}">
+              <img src="${src}" class="w-full h-full object-cover" />
+            </button>
+          `;
+        }).join("");
+      }
+    }
+
+    function stepGallery(delta) {
+      if (activeGalleryImages.length <= 1) return;
+      activeGalleryIndex = (activeGalleryIndex + delta + activeGalleryImages.length) % activeGalleryImages.length;
+      renderGallerySlide();
+    }
+
+    function selectGallerySlide(idx) {
+      activeGalleryIndex = idx;
+      renderGallerySlide();
     }
 
     function toggleZoomScale() {
@@ -587,7 +799,7 @@
       const imgEl = document.getElementById("zoomImage");
       imgEl.style.transform = isZoomedIn ? "scale(1.75)" : "scale(1)";
       imgEl.style.transformOrigin = "center center";
-      imgEl.className = `max-h-[45vh] sm:max-h-[52vh] w-auto object-contain rounded-lg transition-transform duration-200 ${isZoomedIn ? 'cursor-zoom-out' : 'cursor-zoom-in'}`;
+      imgEl.className = `max-h-full w-auto object-contain rounded-lg transition-transform duration-200 ${isZoomedIn ? 'cursor-zoom-out' : 'cursor-zoom-in'}`;
       document.getElementById("zoomIcon").className = isZoomedIn ? "fa-solid fa-magnifying-glass-minus" : "fa-solid fa-magnifying-glass-plus";
       document.getElementById("zoomLabel").textContent = isZoomedIn ? "Reset Zoom" : "Zoom In";
     }
@@ -597,9 +809,13 @@
     }
 
     document.addEventListener("keydown", e => {
+      if (document.getElementById("imageZoomModal").classList.contains("hidden")) return;
       if (e.key === "Escape") closeImageZoom();
+      if (e.key === "ArrowLeft") stepGallery(-1);
+      if (e.key === "ArrowRight") stepGallery(1);
     });
 
+    // --- CART & CHECKOUT ---
     function addToCart(id) {
       const item = products.find(p => p.id === id);
       if (!item) return;
@@ -613,7 +829,7 @@
         }
         existing.qty++;
       } else {
-        cart.push({ ...item, qty: 1 });
+        cart.push({ ...item, image: getProductImages(item)[0], qty: 1 });
       }
       updateCartUI();
     }
@@ -691,6 +907,7 @@
           orders.unshift({ id: "ord-" + Date.now(), ...orderRecord });
           localStorage.setItem("wa_store_orders", JSON.stringify(orders));
           renderOrdersList();
+          updateDashboardStats();
         }
       } catch (err) {
         console.error("Order log warning:", err);
@@ -707,6 +924,7 @@
       window.location.href = waUrl;
     }
 
+    // --- ADMIN AUTH & DASHBOARD ---
     function openLoginModal() {
       if (isAdmin) { toggleAdminView(true); return; }
       document.getElementById("loginModal").classList.remove("hidden");
@@ -753,6 +971,7 @@
       document.getElementById("adminBarBtn").classList.toggle("hidden", !isAdmin);
       renderAdminTable();
       renderOrdersList();
+      updateDashboardStats();
     }
 
     function toggleAdminView(forceAdmin) {
@@ -760,6 +979,7 @@
       document.getElementById("storefrontView").classList.toggle("hidden", showAdmin);
       document.getElementById("adminView").classList.toggle("hidden", !showAdmin);
       updateCartUI();
+      updateDashboardStats();
     }
 
     function switchAdminTab(tab) {
@@ -778,6 +998,9 @@
     function renderAdminTable() {
       document.getElementById("adminProductMobileList").innerHTML = products.map(p => {
         const stock = getStockCount(p);
+        const imgs = getProductImages(p);
+        const promoTag = getPromoTag(p);
+        const hasDiscount = p.oldPrice && p.oldPrice > p.price;
         const stockBadge = stock === 0
           ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-semibold">0 (Sold Out)</span>`
           : (stock <= 5
@@ -786,10 +1009,16 @@
 
         return `
         <div class="bg-white dark:bg-brand-dark rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 flex items-center gap-3">
-          <img src="${p.image || 'https://placehold.co/100'}" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+          <div class="relative shrink-0">
+            <img src="${imgs[0]}" class="w-14 h-14 rounded-xl object-cover" />
+            ${imgs.length > 1 ? `<span class="absolute -bottom-1 -right-1 bg-brand text-white text-[10px] font-bold px-1.5 rounded-full">${imgs.length}</span>` : ""}
+          </div>
           <div class="flex-1 min-w-0">
-            <p class="font-bold text-sm text-zinc-900 dark:text-white truncate">${p.name}</p>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">${p.category} • <strong class="text-zinc-900 dark:text-white">${p.price} ${storeSettings.currency}</strong></p>
+            <div class="flex items-center gap-1.5">
+              <p class="font-bold text-sm text-zinc-900 dark:text-white truncate">${p.name}</p>
+              ${promoTag ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold uppercase shrink-0">${promoTag}</span>` : ""}
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">${p.category} • ${hasDiscount ? `<span class="line-through">${p.oldPrice}</span> ` : ""}<strong class="text-zinc-900 dark:text-white">${p.price} ${storeSettings.currency}</strong></p>
             <div class="mt-1">${stockBadge}</div>
           </div>
           <div class="flex flex-col gap-1.5 shrink-0">
@@ -801,6 +1030,9 @@
 
       document.getElementById("adminProductTable").innerHTML = products.map(p => {
         const stock = getStockCount(p);
+        const imgs = getProductImages(p);
+        const promoTag = getPromoTag(p);
+        const hasDiscount = p.oldPrice && p.oldPrice > p.price;
         const stockBadge = stock === 0
           ? `<span class="text-xs px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-semibold">0 (Sold Out)</span>`
           : (stock <= 5
@@ -810,11 +1042,20 @@
         return `
         <tr>
           <td class="py-3 px-4 font-medium text-zinc-900 dark:text-white flex items-center gap-3">
-            <img src="${p.image || 'https://placehold.co/100'}" class="w-10 h-10 rounded-lg object-cover" />
-            <span>${p.name}</span>
+            <div class="relative shrink-0">
+              <img src="${imgs[0]}" class="w-10 h-10 rounded-lg object-cover" />
+              ${imgs.length > 1 ? `<span class="absolute -bottom-1 -right-1 bg-brand text-white text-[10px] font-bold px-1.5 rounded-full">${imgs.length}</span>` : ""}
+            </div>
+            <div>
+              <span>${p.name}</span>
+              ${promoTag ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold uppercase">${promoTag}</span>` : ""}
+            </div>
           </td>
           <td class="py-3 px-4 text-zinc-500 dark:text-zinc-400">${p.category}</td>
-          <td class="py-3 px-4 font-semibold text-zinc-900 dark:text-white">${p.price} ${storeSettings.currency}</td>
+          <td class="py-3 px-4 font-semibold text-zinc-900 dark:text-white">
+            ${hasDiscount ? `<span class="text-xs text-zinc-400 line-through font-normal mr-1">${p.oldPrice}</span>` : ""}
+            ${p.price} ${storeSettings.currency}
+          </td>
           <td class="py-3 px-4">${stockBadge}</td>
           <td class="py-3 px-4 text-right space-x-2">
             <button onclick="openProductModal('${p.id}')" class="text-brand hover:underline text-xs font-medium">Edit</button>
@@ -906,6 +1147,7 @@
           renderOrdersList();
           renderAdminTable();
           renderProducts();
+          updateDashboardStats();
         }
       } catch (err) {
         alert("Could not update order: " + err.message);
@@ -923,6 +1165,7 @@
         orders = orders.filter(o => o.id !== orderId);
         localStorage.setItem("wa_store_orders", JSON.stringify(orders));
         renderOrdersList();
+        updateDashboardStats();
       }
     }
 
@@ -946,6 +1189,7 @@
           orders = orders.filter(o => o.status === "Confirmed");
           localStorage.setItem("wa_store_orders", JSON.stringify(orders));
           renderOrdersList();
+          updateDashboardStats();
         }
       } catch (err) {
         alert("Could not clear unconfirmed orders: " + err.message);
@@ -957,28 +1201,79 @@
       }
     }
 
-    function handleImageUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxW = 500;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.7);
-          document.getElementById("prodImage").value = compressed;
-          const prev = document.getElementById("imagePreview");
-          prev.src = compressed;
-          prev.classList.remove("hidden");
+    // --- MULTI-PHOTO PRODUCT MODAL HANDLERS ---
+    function renderModalImagePreviews() {
+      document.getElementById("photoCountLabel").textContent = `${modalImages.length} / ${MAX_PHOTOS} photos`;
+      document.getElementById("multiImagePreviewGrid").innerHTML = modalImages.map((src, idx) => `
+        <div class="relative w-20 h-20 rounded-xl overflow-hidden border ${idx === 0 ? 'border-brand ring-2 ring-brand/30' : 'border-zinc-200 dark:border-zinc-700'} group">
+          <img src="${src}" class="w-full h-full object-cover" />
+          ${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-brand text-white text-[9px] font-bold text-center py-0.5">MAIN</span>` : `
+            <button type="button" onclick="setMainModalImage(${idx})" title="Make Main Photo" class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[9px] text-center py-0.5 opacity-0 group-hover:opacity-100 transition">Set Main</button>
+          `}
+          <button type="button" onclick="removeModalImage(${idx})" aria-label="Remove photo" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-xs flex items-center justify-center shadow">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    function setMainModalImage(idx) {
+      const [chosen] = modalImages.splice(idx, 1);
+      modalImages.unshift(chosen);
+      renderModalImagePreviews();
+    }
+
+    function removeModalImage(idx) {
+      modalImages.splice(idx, 1);
+      renderModalImagePreviews();
+    }
+
+    function addImageUrl() {
+      const input = document.getElementById("prodImageUrlInput");
+      const url = input.value.trim();
+      if (!url) return;
+      if (modalImages.length >= MAX_PHOTOS) {
+        return alert(`Maximum ${MAX_PHOTOS} photos allowed per product.`);
+      }
+      modalImages.push(url);
+      input.value = "";
+      renderModalImagePreviews();
+    }
+
+    function compressImageFile(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 450;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.65));
+          };
+          img.src = ev.target.result;
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleMultiImageUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const remaining = MAX_PHOTOS - modalImages.length;
+      if (remaining <= 0) {
+        alert(`Maximum ${MAX_PHOTOS} photos allowed per product.`);
+        e.target.value = "";
+        return;
+      }
+      const toProcess = files.slice(0, remaining);
+      for (const file of toProcess) {
+        const compressed = await compressImageFile(file);
+        modalImages.push(compressed);
+      }
+      e.target.value = "";
+      renderModalImagePreviews();
     }
 
     function openProductModal(id = null) {
@@ -987,27 +1282,43 @@
       document.getElementById("editProductId").value = p ? p.id : "";
       document.getElementById("prodName").value = p ? p.name : "";
       document.getElementById("prodPrice").value = p ? p.price : "";
+      document.getElementById("prodOldPrice").value = (p && p.oldPrice) ? p.oldPrice : "";
+      document.getElementById("prodPromoBadge").value = (p && p.promoBadge) ? p.promoBadge : "";
       document.getElementById("prodCategory").value = p ? p.category : "";
       document.getElementById("prodStockQty").value = p ? getStockCount(p) : 10;
-      document.getElementById("prodImage").value = p ? p.image : "";
+      document.getElementById("prodImageUrlInput").value = "";
       document.getElementById("prodDesc").value = p ? p.description : "";
-      const prev = document.getElementById("imagePreview");
-      if (p && p.image) { prev.src = p.image; prev.classList.remove("hidden"); } else { prev.classList.add("hidden"); }
+
+      if (p) {
+        modalImages = Array.isArray(p.images) && p.images.length ? [...p.images] : (p.image ? [p.image] : []);
+      } else {
+        modalImages = [];
+      }
+      renderModalImagePreviews();
       document.getElementById("productModal").classList.remove("hidden");
     }
     function closeProductModal() { document.getElementById("productModal").classList.add("hidden"); }
 
     async function saveProduct(e) {
       e.preventDefault();
+      const pendingUrl = document.getElementById("prodImageUrlInput").value.trim();
+      if (pendingUrl && modalImages.length < MAX_PHOTOS) {
+        modalImages.push(pendingUrl);
+      }
+
       const id = document.getElementById("editProductId").value;
       const qty = parseInt(document.getElementById("prodStockQty").value, 10) || 0;
+      const oldPriceRaw = parseFloat(document.getElementById("prodOldPrice").value);
       const data = {
         name: document.getElementById("prodName").value.trim(),
         price: parseFloat(document.getElementById("prodPrice").value),
+        oldPrice: (!isNaN(oldPriceRaw) && oldPriceRaw > 0) ? oldPriceRaw : null,
+        promoBadge: document.getElementById("prodPromoBadge").value.trim(),
         category: document.getElementById("prodCategory").value.trim(),
         stockQty: qty,
         inStock: qty > 0,
-        image: document.getElementById("prodImage").value.trim(),
+        image: modalImages[0] || "",
+        images: [...modalImages],
         description: document.getElementById("prodDesc").value.trim()
       };
       try {
@@ -1020,6 +1331,7 @@
           localStorage.setItem("wa_store_products", JSON.stringify(products));
           renderProducts();
           renderAdminTable();
+          updateDashboardStats();
         }
         closeProductModal();
       } catch (err) {
@@ -1035,6 +1347,7 @@
         localStorage.setItem("wa_store_products", JSON.stringify(products));
         renderProducts();
         renderAdminTable();
+        updateDashboardStats();
       }
     }
 
