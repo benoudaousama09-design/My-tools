@@ -255,22 +255,22 @@
           </div>
         </div>
 
-        <!-- Per-City Delivery Rates (Pre-filled from Chark Express) -->
+        <!-- Per-City Delivery Rates -->
         <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-1">
             <label class="block text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-              <i class="fa-solid fa-truck-fast text-brand mr-1.5"></i> Chark Express Delivery Rates (Oujda Departure)
+              <i class="fa-solid fa-truck-fast text-brand mr-1.5"></i> Chark Express Delivery Rates (Alphabetical)
             </label>
             <button type="button" onclick="resetDefaultCities()" class="text-xs text-brand hover:underline font-medium">Reset to Chark Express List</button>
           </div>
           <textarea id="settingDeliveryZones" rows="10" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand"></textarea>
-          <p class="text-xs text-zinc-400">One city per line using <code class="text-brand font-semibold">City Name : Price</code>. Customers can search and pick their city in the cart.</p>
+          <p class="text-xs text-zinc-400">One city per line using <code class="text-brand font-semibold">City Name : Price</code>. Automatically sorted alphabetically for mobile & desktop.</p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <div>
               <label class="block text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Fallback Rate (Other Towns)</label>
               <input id="settingFallbackFee" type="number" min="0" step="1" placeholder="44" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
-              <p class="text-xs text-zinc-400 mt-1">Applied if a buyer types a smaller village not listed above.</p>
+              <p class="text-xs text-zinc-400 mt-1">Applied if a buyer picks "Other City / Village".</p>
             </div>
             <div>
               <label class="block text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Free Delivery Above (Optional)</label>
@@ -367,11 +367,22 @@
         <input id="customerName" type="text" placeholder="Your Full Name *" class="w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
         <input id="customerPhone" type="tel" placeholder="Your Phone Number (Optional)" class="w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
 
-        <!-- Searchable City Input with Exact Per-City Fee Lookup -->
-        <div class="relative">
-          <i class="fa-solid fa-city absolute left-3.5 top-3 text-zinc-400 text-xs"></i>
-          <input id="customerCityInput" list="moroccoCitiesList" oninput="updateCartUI()" onchange="updateCartUI()" placeholder="Select or type your City *" autocomplete="off" class="w-full pl-9 pr-3.5 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
-          <datalist id="moroccoCitiesList"></datalist>
+        <!-- Mobile-Native City Selector + Right-Side List Button -->
+        <div class="space-y-2">
+          <div class="flex items-stretch gap-2">
+            <div class="relative flex-1 min-w-0">
+              <i class="fa-solid fa-city absolute left-3.5 top-3.5 text-zinc-400 text-xs pointer-events-none"></i>
+              <select id="customerCitySelect" onchange="onCitySelectChange()" class="w-full pl-9 pr-8 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand appearance-none truncate">
+                <option value="">Select your City *</option>
+              </select>
+              <i class="fa-solid fa-chevron-down absolute right-3 top-3.5 text-zinc-400 text-xs pointer-events-none"></i>
+            </div>
+            <button type="button" onclick="openCityListModal()" title="View all cities & delivery fees" aria-label="View all cities and delivery fees" class="px-3.5 rounded-xl bg-brand/10 hover:bg-brand/20 active:scale-95 text-brand border border-brand/30 flex items-center justify-center gap-1.5 text-xs font-semibold shrink-0 transition">
+              <i class="fa-solid fa-list-ul text-sm"></i>
+              <span>Cities</span>
+            </button>
+          </div>
+          <input id="customerCityOther" type="text" oninput="updateCartUI()" placeholder="Enter your city / village name *" class="hidden w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
         </div>
 
         <input id="customerAddress" type="text" placeholder="Neighborhood / Street Address *" class="w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
@@ -399,6 +410,26 @@
     </div>
   </div>
 
+  <!-- MOBILE & DESKTOP CITY + DELIVERY FEE PICKER SHEET -->
+  <div id="cityListModal" onclick="if(event.target === this) closeCityListModal()" class="hidden fixed inset-0 bg-black/70 z-[60] flex items-end sm:items-center justify-center sm:p-4 backdrop-blur-xs">
+    <div class="bg-white dark:bg-brand-dark rounded-t-3xl sm:rounded-2xl w-full max-w-md h-[82vh] sm:h-[75vh] flex flex-col shadow-2xl border-t sm:border border-zinc-200 dark:border-zinc-800">
+      <div class="px-4 py-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg text-zinc-900 dark:text-white">Select Delivery City</h3>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Chark Express rates • Tap your city to apply</p>
+        </div>
+        <button onclick="closeCityListModal()" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-brand-surface flex items-center justify-center text-zinc-500 dark:text-zinc-300 text-xl">&times;</button>
+      </div>
+      <div class="p-3 border-b border-zinc-200/80 dark:border-zinc-800">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-zinc-400 text-xs"></i>
+          <input id="citySheetSearch" type="text" oninput="renderCityPickerSheet()" placeholder="Search city (e.g. Temara, Rabat, Casa...)" class="w-full pl-9 pr-3.5 py-2 bg-zinc-50 dark:bg-brand-surface border border-zinc-200 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+        </div>
+      </div>
+      <div id="citySheetItems" class="flex-1 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800"></div>
+    </div>
+  </div>
+
   <!-- ADD / EDIT PRODUCT MODAL -->
   <div id="productModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white dark:bg-brand-dark rounded-t-3xl sm:rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-xl border-t sm:border border-zinc-200 dark:border-zinc-800 max-h-[92vh] overflow-y-auto">
@@ -423,52 +454,49 @@
           <div>
             <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Old / Compare Price <span class="text-zinc-400 font-normal">(Optional)</span></label>
             <input id="prodOldPrice" type="number" step="0.01" placeholder="e.g. 750" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
-            <p class="text-[11px] text-zinc-400 mt-0.5">Shows strikethrough & auto % off.</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Shows crossed-out original price & discount badge.</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Promo Badge <span class="text-zinc-400 font-normal">(Optional)</span></label>
-            <input id="prodPromoBadge" type="text" maxlength="16" placeholder="e.g. BESTSELLER, BUNDLE" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
-            <p class="text-[11px] text-zinc-400 mt-0.5">Leave blank to auto-show -% if discounted.</p>
+            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Promo Badge Text <span class="text-zinc-400 font-normal">(Optional)</span></label>
+            <input id="prodPromoLabel" type="text" placeholder="e.g. PROMO -25% or HOT DEAL" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Category *</label>
-            <input id="prodCategory" type="text" required placeholder="e.g. Power Tools" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+            <input id="prodCategory" type="text" placeholder="e.g. Power Tools, Safety" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Amount in Stock *</label>
-            <input id="prodStockQty" type="number" min="0" step="1" required placeholder="e.g. 15" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
-            <p class="text-[11px] text-zinc-400 mt-0.5">Set to 0 to mark as Sold Out.</p>
+            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Quantity in Stock *</label>
+            <input id="prodStockQty" type="number" min="0" step="1" placeholder="e.g. 15" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+            <p class="text-[11px] text-zinc-400 mt-0.5">Set to 0 to automatically mark as Out of Stock.</p>
           </div>
         </div>
 
+        <div>
+          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Description</label>
+          <textarea id="prodDesc" rows="2" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand"></textarea>
+        </div>
+
+        <!-- Multi-Image Upload & Gallery Manager -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Product Photos (Up to 5)</label>
-            <span id="photoCountLabel" class="text-[11px] text-zinc-400">0 / 5 photos</span>
+            <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Product Photos <span class="text-zinc-400 font-normal">(Up to 5 images)</span></label>
+            <span id="galleryCountLabel" class="text-[11px] text-zinc-400">0 / 5 photos</span>
           </div>
-          <div class="flex gap-2">
-            <input id="prodImageUrlInput" type="text" placeholder="Paste image URL & click Add..." class="flex-1 bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
-            <button type="button" onclick="addImageUrl()" class="bg-zinc-200 dark:bg-brand-surface hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 px-3 py-2.5 rounded-xl text-xs font-semibold shrink-0">
-              Add URL
-            </button>
-            <label class="cursor-pointer bg-brand hover:bg-brand-hover text-white px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0">
-              <i class="fa-solid fa-images"></i> Upload
-              <input type="file" accept="image/*" multiple onchange="handleMultiImageUpload(event)" class="hidden" />
-            </label>
-          </div>
-          <div id="multiImagePreviewGrid" class="mt-2.5 flex flex-wrap gap-2"></div>
+          <div id="prodImagesPreviewGrid" class="flex items-center gap-2.5 overflow-x-auto pb-2 mb-2"></div>
+          <label class="cursor-pointer bg-zinc-100 dark:bg-brand-surface hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-dashed border-zinc-300 dark:border-zinc-600 px-3.5 py-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-2 transition w-full justify-center">
+            <i class="fa-solid fa-images text-brand"></i>
+            <span>Add Photos from Device</span>
+            <input type="file" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden" />
+          </label>
+          <input id="prodImageUrlInput" type="text" placeholder="Or paste an image URL and press Add..." onkeydown="if(event.key==='Enter'){event.preventDefault();addImageUrlFromInput();}" class="mt-2 w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Description *</label>
-          <textarea id="prodDesc" rows="3" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand"></textarea>
-        </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 rounded-xl text-sm text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-brand-surface">Cancel</button>
-          <button type="submit" id="saveProdBtn" class="bg-brand hover:bg-brand-hover text-white px-5 py-2.5 rounded-xl text-sm font-medium">Save Product</button>
+          <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 rounded-xl text-sm text-zinc-500">Cancel</button>
+          <button type="submit" class="bg-brand hover:bg-brand-hover text-white px-5 py-2.5 rounded-xl text-sm font-medium">Save Product</button>
         </div>
       </form>
     </div>
@@ -477,26 +505,21 @@
   <!-- ADMIN LOGIN MODAL -->
   <div id="loginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white dark:bg-brand-dark rounded-t-3xl sm:rounded-2xl w-full max-w-sm p-6 shadow-xl border-t sm:border border-zinc-200 dark:border-zinc-800">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="font-bold text-lg text-zinc-900 dark:text-white">Admin Sign In</h3>
-        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-brand-surface flex items-center justify-center text-zinc-500 dark:text-zinc-300 text-xl">&times;</button>
-      </div>
-      <div class="mb-4">
-        <span id="loginModeBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Local Mode</span>
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-zinc-900 dark:text-white">Admin Access</h3>
+        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-brand-surface flex items-center justify-center text-zinc-500 text-xl">&times;</button>
       </div>
       <form onsubmit="handleAdminLogin(event)" class="space-y-3">
         <div id="emailFieldWrap" class="hidden">
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Admin Email</label>
-          <input id="adminEmail" type="email" placeholder="admin@store.com" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+          <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Admin Email</label>
+          <input id="adminEmailInput" type="email" placeholder="admin@progear.ma" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Password</label>
-          <input id="adminPassword" type="password" required placeholder="••••••••" class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
+          <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Password</label>
+          <input id="adminPassInput" type="password" placeholder="Enter password" required class="w-full bg-white dark:bg-brand-surface border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand" />
         </div>
-        <p id="loginError" class="hidden text-xs text-red-500 font-medium"></p>
-        <button type="submit" class="w-full bg-brand-dark dark:bg-brand hover:bg-zinc-800 dark:hover:bg-brand-hover text-white py-3 rounded-xl text-sm font-medium transition">
-          Access Dashboard
-        </button>
+        <p id="loginErrorMsg" class="hidden text-xs text-red-500">Invalid credentials.</p>
+        <button type="submit" class="w-full bg-brand hover:bg-brand-hover text-white py-3 sm:py-2.5 rounded-xl text-sm font-medium">Unlock Dashboard</button>
       </form>
     </div>
   </div>
@@ -507,22 +530,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    function updateThemeIcon() {
-      const isDark = document.documentElement.classList.contains("dark");
-      const icon = document.getElementById("themeIcon");
-      if (icon) {
-        icon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
-      }
-    }
-
-    function toggleDarkMode() {
-      const isDark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem("theme", isDark ? "dark" : "light");
-      updateThemeIcon();
-    }
-
-    updateThemeIcon();
-
     const firebaseConfig = {
       apiKey: "AIzaSyBMGdfSTEnkWSRUV7O4GCYdepoRBDl22KI",
       authDomain: "my-tool-767f9.firebaseapp.com",
@@ -532,681 +539,567 @@
       appId: "1:802504396504:web:abc289f454a7f4a0e991ad"
     };
 
-    // Official Chark Express Delivery Tariffs (Departure: Oujda)
-    const DEFAULT_DELIVERY_TEXT = [
-      "Store Pickup (Oujda) : 0",
-      "Oujda : 20",
-      "Ahfir : 29",
-      "Beni Drar : 29",
-      "Selouane : 30",
-      "Zeghanghane : 30",
-      "Berkane : 35",
-      "Nador : 35",
-      "Taourirt : 35",
-      "Guercif : 35",
-      "Zaio : 35",
-      "Midar : 35",
-      "Driouch : 35",
-      "Al Aaroui : 35",
-      "Jerada : 35",
-      "Bouarfa : 35",
-      "Saidia : 35",
-      "Casablanca : 39",
-      "Rabat : 39",
-      "Salé : 39",
-      "Temara : 39",
-      "Marrakech : 39",
-      "Tanger : 39",
-      "Fès : 39",
-      "Meknès : 39",
-      "Kénitra : 39",
-      "Mohammedia : 39",
-      "Tétouan : 39",
-      "El Jadida : 39",
-      "Béni Mellal : 39",
-      "Taza : 39",
-      "Settat : 39",
-      "Khouribga : 39",
-      "Safi : 39",
-      "Larache : 39",
-      "Ksar El Kebir : 39",
-      "Ouarzazate : 39",
-      "Tendrara : 39",
-      "Agadir : 45",
-      "Inezgane : 45",
-      "Ait Melloul : 45",
-      "Taroudant : 45",
-      "Tiznit : 45",
-      "Guelmim : 45",
-      "Tan-Tan : 45",
-      "Essaouira : 44",
-      "Chefchaouen : 44",
-      "Al Hoceima : 44",
-      "Errachidia : 44",
-      "Midelt : 44",
-      "Ifrane : 44",
-      "Azrou : 44",
-      "Khémisset : 44",
-      "Khénifra : 44",
-      "Sidi Kacem : 44",
-      "Sidi Slimane : 44",
-      "Berrechid : 44",
-      "Bouskoura : 44",
-      "Dar Bouazza : 44",
-      "Martil : 44",
-      "M'diq : 44",
-      "Fnideq : 44",
-      "Asilah : 44",
-      "Ouazzane : 44",
-      "Zagora : 44",
-      "Tinghir : 44",
-      "Laâyoune : 50",
-      "Dakhla : 50",
-      "Boujdour : 50",
-      "Es-Semara : 50",
-      "Tarfaya : 50"
-    ].join("\n");
+    const CHARK_EXPRESS_CITIES = [
+      { city: "Agadir", fee: 45 },
+      { city: "Ahfir", fee: 29 },
+      { city: "Beni Drar", fee: 29 },
+      { city: "Berkane", fee: 35 },
+      { city: "Berrechid", fee: 44 },
+      { city: "Boujdour", fee: 50 },
+      { city: "Casablanca", fee: 39 },
+      { city: "Dakhla", fee: 50 },
+      { city: "Essaouira", fee: 44 },
+      { city: "Fès", fee: 39 },
+      { city: "Guelmim", fee: 45 },
+      { city: "Guercif", fee: 35 },
+      { city: "Hoceima", fee: 44 },
+      { city: "Ifrane", fee: 44 },
+      { city: "Kénitra", fee: 39 },
+      { city: "Khémisset", fee: 44 },
+      { city: "Laâyoune", fee: 50 },
+      { city: "Marrakech", fee: 39 },
+      { city: "Meknès", fee: 39 },
+      { city: "Nador", fee: 35 },
+      { city: "Oujda", fee: 20 },
+      { city: "Rabat", fee: 39 },
+      { city: "Salé", fee: 39 },
+      { city: "Selouane", fee: 30 },
+      { city: "Tanger", fee: 39 },
+      { city: "Taourirt", fee: 35 },
+      { city: "Taroudant", fee: 45 },
+      { city: "Temara", fee: 39 },
+      { city: "Tiznit", fee: 45 },
+      { city: "Zeghanghane", fee: 30 }
+    ];
+
+    function defaultZonesText() {
+      return [...CHARK_EXPRESS_CITIES]
+        .sort((a, b) => a.city.localeCompare(b.city))
+        .map(c => `${c.city} : ${c.fee}`)
+        .join("\n");
+    }
 
     const DEFAULT_SETTINGS = {
       storeName: "PROGEAR",
       tagline: "Select your favorite tools and equipment, customize your quantities, and send your order directly to us on WhatsApp.",
-      whatsappNumber: "212600000000",
+      whatsapp: "212600000000",
       currency: "MAD",
-      deliveryZonesText: DEFAULT_DELIVERY_TEXT,
-      fallbackDeliveryFee: 44,
-      freeShippingThreshold: 0
+      deliveryZonesText: defaultZonesText(),
+      fallbackFee: 44,
+      freeThreshold: 0
     };
 
-    const DEFAULT_PRODUCTS = [
-      {
-        id: "sample-1",
-        name: "Cordless Hammer Drill 20V",
-        price: 650,
-        oldPrice: 750,
-        promoBadge: "BESTSELLER",
-        category: "Power Tools",
-        stockQty: 12,
-        image: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600",
-        images: ["https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600"],
-        description: "Heavy-duty brushless drill with 2 batteries."
-      }
-    ];
-
-    let useCloud = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
-    let db = null, auth = null, isAdmin = false;
+    let useFirebase = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+    let db = null, auth = null;
+    let isAdmin = false;
     let storeSettings = { ...DEFAULT_SETTINGS };
     let products = [];
     let orders = [];
-    let cart = [];
-    let selectedCategory = "ALL";
-    let isZoomedIn = false;
-
+    let cart = JSON.parse(localStorage.getItem("progear_cart")) || [];
+    let activeCategory = "ALL";
     let modalImages = [];
-    let activeGalleryImages = [];
-    let activeGalleryIndex = 0;
-    const MAX_PHOTOS = 5;
+    let zoomGalleryImages = [];
+    let zoomGalleryIndex = 0;
 
-    function normalizeText(str) {
-      return (str || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim();
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains("dark");
+      document.getElementById("themeIcon").className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
     }
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      updateThemeIcon();
+    }
+    updateThemeIcon();
 
-    function parseDeliveryZones(text) {
-      const raw = (text && text.trim()) ? text : DEFAULT_DELIVERY_TEXT;
-      const zones = raw.split("\n").map(line => {
+    function getParsedCities() {
+      const raw = storeSettings.deliveryZonesText || defaultZonesText();
+      const list = [];
+      raw.split("\n").forEach(line => {
         const parts = line.split(":");
-        if (parts.length < 2) return null;
-        const name = parts.slice(0, -1).join(":").trim();
-        const fee = parseFloat(parts[parts.length - 1].trim());
-        if (!name || isNaN(fee)) return null;
-        return { name, fee: Math.max(0, fee) };
-      }).filter(Boolean);
-
-      return zones.length ? zones : [{ name: "Oujda", fee: 20 }];
-    }
-
-    function populateCityDatalist() {
-      const datalist = document.getElementById("moroccoCitiesList");
-      if (!datalist) return;
-      const zones = parseDeliveryZones(storeSettings.deliveryZonesText);
-      datalist.innerHTML = zones.map(z => {
-        const feeText = z.fee === 0 ? "Free" : `${z.fee} ${storeSettings.currency}`;
-        return `<option value="${z.name}">${z.name} — ${feeText}</option>`;
-      }).join("");
-    }
-
-    function resetDefaultCities() {
-      if (!confirm("Replace the city delivery list with the default Chark Express rates?")) return;
-      document.getElementById("settingDeliveryZones").value = DEFAULT_DELIVERY_TEXT;
-      document.getElementById("settingFallbackFee").value = 44;
-    }
-
-    function resolveCityDelivery(subtotal) {
-      const inputEl = document.getElementById("customerCityInput");
-      const rawCity = inputEl ? inputEl.value.trim() : "";
-      if (!rawCity) {
-        return { selected: false, name: "Select city", fee: 0, waived: false };
-      }
-
-      const zones = parseDeliveryZones(storeSettings.deliveryZonesText);
-      const normInput = normalizeText(rawCity);
-
-      let match = zones.find(z => normalizeText(z.name) === normInput);
-      if (!match && normInput.length >= 3) {
-        match = zones.find(z => normalizeText(z.name).startsWith(normInput));
-      }
-
-      const cityName = match ? match.name : rawCity;
-      const baseFee = match ? match.fee : (Number(storeSettings.fallbackDeliveryFee) || 44);
-      const threshold = Number(storeSettings.freeShippingThreshold) || 0;
-
-      if (threshold > 0 && subtotal >= threshold) {
-        return { selected: true, name: cityName, fee: 0, waived: true };
-      }
-      return { selected: true, name: cityName, fee: baseFee, waived: false };
-    }
-
-    function getProductImages(p) {
-      if (Array.isArray(p.images) && p.images.length > 0) return p.images;
-      if (p.image) return [p.image];
-      return ["https://placehold.co/600x400?text=Product"];
-    }
-
-    function getStockCount(p) {
-      if (typeof p.stockQty === "number") return p.stockQty;
-      return p.inStock === false ? 0 : 10;
-    }
-
-    function getPromoTag(p) {
-      if (p.promoBadge && p.promoBadge.trim()) return p.promoBadge.trim();
-      if (p.oldPrice && p.oldPrice > p.price) {
-        const pct = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
-        if (pct > 0) return `-${pct}%`;
-      }
-      return "";
-    }
-
-    function updateDashboardStats() {
-      const confirmedOrders = orders.filter(o => o.status === "Confirmed");
-      const pendingOrders = orders.filter(o => o.status !== "Confirmed");
-      const totalRevenue = confirmedOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
-
-      const lowStockItems = products.filter(p => {
-        const s = getStockCount(p);
-        return s > 0 && s <= 5;
+        if (parts.length >= 2) {
+          const city = parts[0].trim();
+          const fee = parseFloat(parts[1].trim());
+          if (city && !isNaN(fee)) list.push({ city, fee });
+        }
       });
-      const soldOutItems = products.filter(p => getStockCount(p) === 0);
-
-      document.getElementById("statTotalRevenue").textContent = `${totalRevenue} ${storeSettings.currency}`;
-      document.getElementById("statConfirmedCount").textContent = `${confirmedOrders.length} confirmed order${confirmedOrders.length === 1 ? "" : "s"}`;
-      document.getElementById("statPendingOrders").textContent = pendingOrders.length;
-      document.getElementById("statLowStock").textContent = lowStockItems.length;
-      document.getElementById("statLowStockSub").textContent = soldOutItems.length > 0
-        ? `5 or fewer left (${soldOutItems.length} sold out)`
-        : "5 units or fewer left";
+      return list.sort((a, b) => a.city.localeCompare(b.city));
     }
 
-    if (useCloud) {
+    function populateCityDropdown() {
+      const sel = document.getElementById("customerCitySelect");
+      if (!sel) return;
+      const prev = sel.value;
+      const cities = getParsedCities();
+      const cur = storeSettings.currency || "MAD";
+      const fallback = Number(storeSettings.fallbackFee ?? 44);
+
+      sel.innerHTML =
+        `<option value="">Select your City *</option>` +
+        cities.map(c => `<option value="${c.city}">${c.city} — ${c.fee} ${cur}</option>`).join("") +
+        `<option value="__OTHER__">Other City / Village — ${fallback} ${cur}</option>`;
+
+      if (prev) sel.value = prev;
+    }
+
+    function onCitySelectChange() {
+      const sel = document.getElementById("customerCitySelect");
+      const otherInput = document.getElementById("customerCityOther");
+      const isOther = sel.value === "__OTHER__";
+      otherInput.classList.toggle("hidden", !isOther);
+      if (isOther) otherInput.focus();
+      updateCartUI();
+    }
+
+    function openCityListModal() {
+      document.getElementById("citySheetSearch").value = "";
+      renderCityPickerSheet();
+      document.getElementById("cityListModal").classList.remove("hidden");
+    }
+
+    function closeCityListModal() {
+      document.getElementById("cityListModal").classList.add("hidden");
+    }
+
+    function renderCityPickerSheet() {
+      const q = (document.getElementById("citySheetSearch").value || "").trim().toLowerCase();
+      const cities = getParsedCities().filter(c => c.city.toLowerCase().includes(q));
+      const cur = storeSettings.currency || "MAD";
+      const fallback = Number(storeSettings.fallbackFee ?? 44);
+      const selected = document.getElementById("customerCitySelect").value;
+
+      const rows = cities.map(c => {
+        const active = selected === c.city;
+        return `
+          <button type="button" onclick="pickCityFromSheet('${c.city.replace(/'/g, "\\'")}')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-zinc-50 dark:hover:bg-brand-surface transition ${active ? 'bg-orange-50/80 dark:bg-orange-950/30' : ''}">
+            <span class="font-medium text-sm ${active ? 'text-brand font-bold' : 'text-zinc-900 dark:text-white'}">${c.city}</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${active ? 'bg-brand text-white' : 'bg-zinc-100 dark:bg-brand-surface text-zinc-700 dark:text-zinc-300'}">${c.fee} ${cur}</span>
+          </button>`;
+      }).join("");
+
+      const otherRow = `
+        <button type="button" onclick="pickCityFromSheet('__OTHER__')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-zinc-50 dark:hover:bg-brand-surface transition">
+          <span class="font-medium text-sm text-zinc-600 dark:text-zinc-300">Other City / Village</span>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-brand-surface text-zinc-700 dark:text-zinc-300">${fallback} ${cur}</span>
+        </button>`;
+
+      document.getElementById("citySheetItems").innerHTML = rows + otherRow;
+    }
+
+    function pickCityFromSheet(cityVal) {
+      const sel = document.getElementById("customerCitySelect");
+      sel.value = cityVal;
+      onCitySelectChange();
+      closeCityListModal();
+    }
+
+    function getSelectedCityAndFee(subtotal) {
+      const selVal = document.getElementById("customerCitySelect").value;
+      const otherVal = (document.getElementById("customerCityOther").value || "").trim();
+      const cities = getParsedCities();
+      const fallback = Number(storeSettings.fallbackFee ?? 44);
+      const threshold = Number(storeSettings.freeThreshold || 0);
+
+      if (!selVal) return { cityName: "", fee: 0, hasCity: false };
+
+      let cityName = selVal;
+      let baseFee = fallback;
+
+      if (selVal === "__OTHER__") {
+        cityName = otherVal || "Other City";
+        baseFee = fallback;
+      } else {
+        const found = cities.find(c => c.city.toLowerCase() === selVal.toLowerCase());
+        baseFee = found ? found.fee : fallback;
+      }
+
+      const finalFee = (threshold > 0 && subtotal >= threshold) ? 0 : baseFee;
+      return { cityName, fee: finalFee, hasCity: true };
+    }
+
+    if (useFirebase) {
       firebase.initializeApp(firebaseConfig);
       db = firebase.firestore();
       auth = firebase.auth();
-      document.getElementById("syncStatusBadge").textContent = "Cloud Sync Active";
-      document.getElementById("syncStatusBadge").className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-brand";
-      document.getElementById("loginModeBadge").textContent = "Cloud Sync Active";
-      document.getElementById("loginModeBadge").className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-100 dark:bg-orange-950/60 text-brand";
       document.getElementById("emailFieldWrap").classList.remove("hidden");
 
       auth.onAuthStateChanged(user => {
         isAdmin = Boolean(user);
         updateAdminUI();
+        if (user) {
+          db.collection("orders").onSnapshot(snap => {
+            orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderOrders();
+          });
+        }
       });
 
       db.collection("config").doc("store").onSnapshot(doc => {
         if (doc.exists) storeSettings = { ...DEFAULT_SETTINGS, ...doc.data() };
-        applySettingsUI();
+        applySettingsToUI();
       });
 
       db.collection("products").onSnapshot(snap => {
         products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderProducts();
-        renderAdminTable();
-        updateDashboardStats();
-      });
-
-      db.collection("orders").orderBy("createdAt", "desc").onSnapshot(snap => {
-        orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderOrdersList();
-        updateDashboardStats();
+        renderAll();
       });
     } else {
-      storeSettings = JSON.parse(localStorage.getItem("wa_store_settings")) || { ...DEFAULT_SETTINGS };
-      products = JSON.parse(localStorage.getItem("wa_store_products")) || [...DEFAULT_PRODUCTS];
-      orders = JSON.parse(localStorage.getItem("wa_store_orders")) || [];
-      applySettingsUI();
-      renderProducts();
-      renderAdminTable();
-      renderOrdersList();
-      updateDashboardStats();
+      storeSettings = JSON.parse(localStorage.getItem("progear_settings")) || { ...DEFAULT_SETTINGS };
+      products = JSON.parse(localStorage.getItem("progear_products")) || [];
+      orders = JSON.parse(localStorage.getItem("progear_orders")) || [];
+      applySettingsToUI();
+      renderAll();
     }
 
-    function applySettingsUI() {
-      const upperName = storeSettings.storeName.toUpperCase();
-      document.title = upperName + " — Hardware";
-      document.getElementById("headerStoreName").textContent = upperName;
-      document.getElementById("heroStoreTitle").textContent = "WELCOME TO " + upperName;
+    function applySettingsToUI() {
+      document.title = `${storeSettings.storeName} — Hardware & Equipment`;
+      document.getElementById("headerStoreName").textContent = storeSettings.storeName;
+      document.getElementById("heroStoreTitle").textContent = `WELCOME TO ${storeSettings.storeName}`;
       document.getElementById("heroTagline").textContent = storeSettings.tagline;
-      document.getElementById("footerCopy").textContent = `© 2026 ${upperName}. All rights reserved.`;
+      document.getElementById("footerCopy").textContent = `© 2026 ${storeSettings.storeName}. All rights reserved.`;
+
       document.getElementById("settingStoreName").value = storeSettings.storeName;
       document.getElementById("settingTagline").value = storeSettings.tagline;
-      document.getElementById("settingWhatsapp").value = storeSettings.whatsappNumber;
+      document.getElementById("settingWhatsapp").value = storeSettings.whatsapp;
       document.getElementById("settingCurrency").value = storeSettings.currency;
-      document.getElementById("settingDeliveryZones").value = storeSettings.deliveryZonesText || DEFAULT_DELIVERY_TEXT;
-      document.getElementById("settingFallbackFee").value = storeSettings.fallbackDeliveryFee ?? 44;
-      document.getElementById("settingFreeThreshold").value = storeSettings.freeShippingThreshold || "";
+      document.getElementById("settingDeliveryZones").value = storeSettings.deliveryZonesText || defaultZonesText();
+      document.getElementById("settingFallbackFee").value = storeSettings.fallbackFee ?? 44;
+      document.getElementById("settingFreeThreshold").value = storeSettings.freeThreshold ?? 0;
 
-      populateCityDatalist();
-      renderProducts();
+      populateCityDropdown();
       updateCartUI();
-      updateDashboardStats();
     }
 
-    function selectCategory(cat) {
-      selectedCategory = cat;
+    function resetDefaultCities() {
+      document.getElementById("settingDeliveryZones").value = defaultZonesText();
+    }
+
+    function renderAll() {
+      renderCategories();
       renderProducts();
+      renderAdminProducts();
+      renderOrders();
+      updateCartUI();
+    }
+
+    function getProductImages(p) {
+      if (Array.isArray(p.images) && p.images.length) return p.images;
+      if (p.image) return [p.image];
+      return ["https://placehold.co/600x400/181a1f/f26513?text=PROGEAR"];
+    }
+
+    function renderCategories() {
+      const cats = ["ALL", ...new Set(products.map(p => p.category).filter(Boolean))];
+      document.getElementById("categoryPills").innerHTML = cats.map(c => {
+        const active = activeCategory === c;
+        return `<button onclick="activeCategory='${c.replace(/'/g, "\\'")}';renderAll()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-brand text-white shadow-sm' : 'bg-white dark:bg-brand-dark text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'}">${c === "ALL" ? "All Products" : c}</button>`;
+      }).join("");
     }
 
     function renderProducts() {
-      const q = document.getElementById("searchInput").value.toLowerCase();
-      const cats = ["ALL", ...new Set(products.map(p => p.category))];
-      if (!cats.includes(selectedCategory)) selectedCategory = "ALL";
+      const q = (document.getElementById("searchInput").value || "").toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === "ALL" || p.category === activeCategory;
+        const matchQ = (p.name || "").toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const cur = storeSettings.currency || "MAD";
 
-      document.getElementById("categoryPills").innerHTML = cats.map(c => {
-        const active = c === selectedCategory;
-        const label = c === "ALL" ? "All Tools" : c;
-        const cls = active
-          ? "bg-brand text-white border-brand shadow-sm"
-          : "bg-white dark:bg-brand-dark text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-brand";
-        return `<button onclick="selectCategory('${c.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border whitespace-nowrap transition ${cls}">${label}</button>`;
-      }).join("");
-
-      const filtered = products.filter(p =>
-        (selectedCategory === "ALL" || p.category === selectedCategory) &&
-        (p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q))
-      );
-
-      document.getElementById("productGrid").innerHTML = filtered.map(p => {
-        const stock = getStockCount(p);
-        const available = stock > 0;
+      document.getElementById("productGrid").innerHTML = filtered.length ? filtered.map(p => {
         const imgs = getProductImages(p);
-        const promoTag = getPromoTag(p);
-        const hasDiscount = p.oldPrice && p.oldPrice > p.price;
-
-        const stockLabel = !available ? "Sold Out" : (stock <= 5 ? `${stock} left` : `${stock} in stock`);
-        const badgeStyle = !available
-          ? "bg-red-600/95 text-white"
-          : (stock <= 5
-            ? "bg-brand text-white"
-            : "bg-brand-dark/80 text-white");
-
-        const promoBadgeHtml = promoTag
-          ? `<span class="absolute top-2 right-2 bg-rose-600 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold uppercase tracking-wide shadow-sm">${promoTag}</span>`
-          : "";
-
-        const multiBadge = imgs.length > 1
-          ? `<span class="absolute bottom-2 left-2 bg-black/70 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-medium backdrop-blur-sm flex items-center gap-1"><i class="fa-regular fa-images"></i> ${imgs.length}</span>`
-          : "";
-
-        const priceHtml = hasDiscount
-          ? `<div class="flex flex-col leading-tight">
-              <span class="text-[11px] sm:text-xs text-zinc-400 line-through">${p.oldPrice} ${storeSettings.currency}</span>
-              <span class="font-bold text-sm sm:text-lg text-zinc-900 dark:text-white">${p.price} <span class="text-xs font-semibold text-brand">${storeSettings.currency}</span></span>
-            </div>`
-          : `<span class="font-bold text-sm sm:text-lg text-zinc-900 dark:text-white">${p.price} <span class="text-xs font-semibold text-brand">${storeSettings.currency}</span></span>`;
+        const qty = Number(p.stockQty ?? p.stock ?? 0);
+        const outOfStock = qty <= 0;
+        const hasPromo = p.oldPrice && Number(p.oldPrice) > Number(p.price);
 
         return `
-        <div class="bg-white dark:bg-brand-dark rounded-2xl shadow-sm border border-zinc-200/80 dark:border-zinc-800 overflow-hidden flex flex-col group transition-colors hover:border-brand/50">
-          <div onclick="openImageZoom('${p.id}')" class="relative h-36 sm:h-52 w-full bg-zinc-100 dark:bg-brand-surface overflow-hidden cursor-zoom-in">
-            <img src="${imgs[0]}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" />
-            <span class="absolute top-2 left-2 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-semibold backdrop-blur-sm ${badgeStyle}">${stockLabel}</span>
-            ${promoBadgeHtml}
-            ${multiBadge}
-            <span class="hidden sm:flex absolute bottom-2.5 right-2.5 bg-brand-dark/80 text-white text-xs px-2.5 py-1 rounded-full opacity-0 group-hover:opacity-100 transition items-center gap-1">
-              <i class="fa-solid fa-expand"></i> View
-            </span>
-          </div>
-          <div class="p-3 sm:p-5 flex-1 flex flex-col">
-            <span class="text-[10px] sm:text-xs font-semibold text-brand uppercase tracking-wide mb-0.5 truncate">${p.category}</span>
-            <h3 onclick="openImageZoom('${p.id}')" class="font-bold text-zinc-900 dark:text-white text-sm sm:text-lg leading-snug mb-1 cursor-pointer hover:text-brand transition line-clamp-2">${p.name}</h3>
-            <p class="text-zinc-500 dark:text-zinc-400 text-xs sm:text-sm mb-3 sm:mb-4 flex-1 line-clamp-2">${p.description}</p>
-            <div class="flex items-center justify-between gap-1.5 pt-2.5 sm:pt-3 border-t border-zinc-100 dark:border-zinc-800">
-              ${priceHtml}
-              <button onclick="addToCart('${p.id}')" ${!available ? "disabled" : ""} class="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 ${available ? 'bg-brand hover:bg-brand-hover active:scale-95 text-white' : 'bg-zinc-200 dark:bg-brand-surface text-zinc-400 dark:text-zinc-600 cursor-not-allowed'}">
-                <i class="fa-solid fa-plus"></i> <span class="hidden xs:inline sm:inline ml-0.5">Add</span>
-              </button>
+        <div class="bg-white dark:bg-brand-dark rounded-2xl border border-zinc-200/80 dark:border-zinc-800 overflow-hidden shadow-sm flex flex-col justify-between transition hover:shadow-md">
+          <div>
+            <div onclick="openImageZoom('${p.id}')" class="relative aspect-[4/3] bg-zinc-100 dark:bg-brand-surface overflow-hidden cursor-pointer group">
+              <img src="${imgs[0]}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300 ${outOfStock ? 'opacity-50 grayscale' : ''}" />
+              ${p.promoLabel ? `<span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase shadow">${p.promoLabel}</span>` : ''}
+              ${imgs.length > 1 ? `<span class="absolute bottom-2 right-2 bg-black/65 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full"><i class="fa-solid fa-images mr-1"></i>${imgs.length}</span>` : ''}
+              ${outOfStock ? `<span class="absolute inset-0 flex items-center justify-center bg-black/50 text-white font-bold text-xs uppercase tracking-wider">Out of Stock</span>` : ''}
+            </div>
+            <div class="p-3 sm:p-4">
+              <span class="text-[10px] sm:text-xs font-semibold text-brand uppercase tracking-wider">${p.category || "Hardware"}</span>
+              <h3 onclick="openImageZoom('${p.id}')" class="font-bold text-sm sm:text-base text-zinc-900 dark:text-white mt-0.5 line-clamp-1 cursor-pointer hover:text-brand">${p.name}</h3>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2">${p.description || ""}</p>
             </div>
           </div>
-        </div>
-      `}).join("");
+          <div class="px-3 pb-3 sm:px-4 sm:pb-4 pt-1 flex items-center justify-between gap-2">
+            <div>
+              ${hasPromo ? `<span class="block text-[11px] text-zinc-400 line-through">${p.oldPrice} ${cur}</span>` : ''}
+              <span class="font-bold text-sm sm:text-base text-zinc-900 dark:text-white">${p.price} ${cur}</span>
+            </div>
+            <button onclick="addToCart('${p.id}')" ${outOfStock ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1 ${outOfStock ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed' : 'bg-brand hover:bg-brand-hover active:scale-95 text-white shadow-sm'}">
+              <i class="fa-solid fa-plus"></i> <span>Add</span>
+            </button>
+          </div>
+        </div>`;
+      }).join("") : `<div class="col-span-full text-center py-12 text-zinc-400 text-sm">No products found.</div>`;
     }
 
-    // --- PRODUCT GALLERY & ZOOM LOGIC ---
-    function openImageZoom(id) {
-      const p = products.find(x => x.id === id);
+    function openImageZoom(prodId) {
+      const p = products.find(x => x.id === prodId);
       if (!p) return;
-      const stock = getStockCount(p);
-      const available = stock > 0;
-      const promoTag = getPromoTag(p);
-      const hasDiscount = p.oldPrice && p.oldPrice > p.price;
-      const stockLabel = !available ? "Sold Out" : (stock <= 5 ? `Only ${stock} left` : `In Stock (${stock})`);
-      const badgeStyle = !available
-        ? "bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400"
-        : (stock <= 5
-          ? "bg-orange-50 dark:bg-orange-950/60 text-brand"
-          : "bg-zinc-100 dark:bg-brand-surface text-zinc-700 dark:text-zinc-300");
+      const cur = storeSettings.currency || "MAD";
+      const qty = Number(p.stockQty ?? p.stock ?? 0);
+      zoomGalleryImages = getProductImages(p);
+      zoomGalleryIndex = 0;
 
-      activeGalleryImages = getProductImages(p);
-      activeGalleryIndex = 0;
+      document.getElementById("zoomCategory").textContent = p.category || "Hardware";
+      document.getElementById("zoomTitle").textContent = p.name;
+      document.getElementById("zoomDesc").textContent = p.description || "";
+      document.getElementById("zoomPrice").textContent = `${p.price} ${cur}`;
 
-      document.getElementById("zoomCategory").textContent = p.category;
-      const badgeEl = document.getElementById("zoomStockBadge");
-      badgeEl.textContent = stockLabel;
-      badgeEl.className = `text-xs px-2 py-0.5 rounded-full font-medium ${badgeStyle}`;
+      const oldEl = document.getElementById("zoomOldPrice");
+      if (p.oldPrice && Number(p.oldPrice) > Number(p.price)) {
+        oldEl.textContent = `${p.oldPrice} ${cur}`;
+        oldEl.classList.remove("hidden");
+      } else {
+        oldEl.classList.add("hidden");
+      }
 
       const promoEl = document.getElementById("zoomPromoBadge");
-      if (promoTag) {
-        promoEl.textContent = promoTag;
+      if (p.promoLabel) {
+        promoEl.textContent = p.promoLabel;
         promoEl.classList.remove("hidden");
       } else {
         promoEl.classList.add("hidden");
       }
 
-      document.getElementById("zoomTitle").textContent = p.name;
-      document.getElementById("zoomDesc").textContent = p.description;
-
-      const oldPriceEl = document.getElementById("zoomOldPrice");
-      if (hasDiscount) {
-        oldPriceEl.textContent = `${p.oldPrice} ${storeSettings.currency}`;
-        oldPriceEl.classList.remove("hidden");
-      } else {
-        oldPriceEl.classList.add("hidden");
-      }
-      document.getElementById("zoomPrice").textContent = `${p.price} ${storeSettings.currency}`;
+      const stockBadge = document.getElementById("zoomStockBadge");
+      stockBadge.textContent = qty > 0 ? `${qty} in stock` : "Out of stock";
+      stockBadge.className = qty > 0
+        ? "text-xs px-2 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-700"
+        : "text-xs px-2 py-0.5 rounded-full font-medium bg-red-100 text-red-700";
 
       const addBtn = document.getElementById("zoomAddBtn");
-      addBtn.disabled = !available;
-      addBtn.className = `px-5 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-1.5 ${available ? 'bg-brand hover:bg-brand-hover text-white' : 'bg-zinc-200 dark:bg-brand-surface text-zinc-400 dark:text-zinc-600 cursor-not-allowed'}`;
-      addBtn.onclick = () => {
-        addToCart(p.id);
-        closeImageZoom();
-      };
+      addBtn.disabled = qty <= 0;
+      addBtn.className = qty > 0
+        ? "px-5 py-2.5 rounded-xl text-sm font-medium bg-brand hover:bg-brand-hover text-white transition flex items-center gap-1.5"
+        : "px-5 py-2.5 rounded-xl text-sm font-medium bg-zinc-200 text-zinc-400 cursor-not-allowed flex items-center gap-1.5";
+      addBtn.onclick = () => { addToCart(p.id); closeImageZoom(); };
 
-      renderGallerySlide();
+      updateGalleryView();
       document.getElementById("imageZoomModal").classList.remove("hidden");
     }
 
-    function renderGallerySlide() {
-      isZoomedIn = false;
-      const imgEl = document.getElementById("zoomImage");
-      imgEl.src = activeGalleryImages[activeGalleryIndex];
-      imgEl.style.transform = "scale(1)";
-      imgEl.className = "max-h-full w-auto object-contain rounded-lg transition-transform duration-200 cursor-zoom-in";
+    function updateGalleryView() {
+      const img = document.getElementById("zoomImage");
+      img.src = zoomGalleryImages[zoomGalleryIndex];
+      img.classList.remove("scale-150");
       document.getElementById("zoomIcon").className = "fa-solid fa-magnifying-glass-plus";
       document.getElementById("zoomLabel").textContent = "Zoom In";
 
-      const hasMultiple = activeGalleryImages.length > 1;
-      document.getElementById("zoomPrevBtn").classList.toggle("hidden", !hasMultiple);
-      document.getElementById("zoomNextBtn").classList.toggle("hidden", !hasMultiple);
+      const multi = zoomGalleryImages.length > 1;
+      document.getElementById("zoomPrevBtn").classList.toggle("hidden", !multi);
+      document.getElementById("zoomNextBtn").classList.toggle("hidden", !multi);
+      const counter = document.getElementById("zoomCounterBadge");
+      counter.classList.toggle("hidden", !multi);
+      counter.textContent = `${zoomGalleryIndex + 1} / ${zoomGalleryImages.length}`;
 
-      const counterEl = document.getElementById("zoomCounterBadge");
-      counterEl.classList.toggle("hidden", !hasMultiple);
-      if (hasMultiple) {
-        counterEl.textContent = `${activeGalleryIndex + 1} / ${activeGalleryImages.length}`;
-      }
-
-      const stripEl = document.getElementById("zoomThumbStrip");
-      stripEl.classList.toggle("hidden", !hasMultiple);
-      if (hasMultiple) {
-        stripEl.innerHTML = activeGalleryImages.map((src, idx) => {
-          const isSelected = idx === activeGalleryIndex;
-          return `
-            <button type="button" onclick="selectGallerySlide(${idx})" class="w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 transition ${isSelected ? 'border-brand scale-105 shadow-sm' : 'border-transparent opacity-65 hover:opacity-100'}">
-              <img src="${src}" class="w-full h-full object-cover" />
-            </button>
-          `;
-        }).join("");
+      const strip = document.getElementById("zoomThumbStrip");
+      strip.classList.toggle("hidden", !multi);
+      if (multi) {
+        strip.innerHTML = zoomGalleryImages.map((src, i) => `
+          <img onclick="zoomGalleryIndex=${i};updateGalleryView()" src="${src}" class="w-12 h-12 rounded-lg object-cover cursor-pointer border-2 ${i === zoomGalleryIndex ? 'border-brand' : 'border-transparent opacity-60'}" />
+        `).join("");
       }
     }
 
-    function stepGallery(delta) {
-      if (activeGalleryImages.length <= 1) return;
-      activeGalleryIndex = (activeGalleryIndex + delta + activeGalleryImages.length) % activeGalleryImages.length;
-      renderGallerySlide();
-    }
-
-    function selectGallerySlide(idx) {
-      activeGalleryIndex = idx;
-      renderGallerySlide();
+    function stepGallery(dir) {
+      zoomGalleryIndex = (zoomGalleryIndex + dir + zoomGalleryImages.length) % zoomGalleryImages.length;
+      updateGalleryView();
     }
 
     function toggleZoomScale() {
-      isZoomedIn = !isZoomedIn;
-      const imgEl = document.getElementById("zoomImage");
-      imgEl.style.transform = isZoomedIn ? "scale(1.75)" : "scale(1)";
-      imgEl.style.transformOrigin = "center center";
-      imgEl.className = `max-h-full w-auto object-contain rounded-lg transition-transform duration-200 ${isZoomedIn ? 'cursor-zoom-out' : 'cursor-zoom-in'}`;
-      document.getElementById("zoomIcon").className = isZoomedIn ? "fa-solid fa-magnifying-glass-minus" : "fa-solid fa-magnifying-glass-plus";
-      document.getElementById("zoomLabel").textContent = isZoomedIn ? "Reset Zoom" : "Zoom In";
+      const img = document.getElementById("zoomImage");
+      const zoomed = img.classList.toggle("scale-150");
+      document.getElementById("zoomIcon").className = zoomed ? "fa-solid fa-magnifying-glass-minus" : "fa-solid fa-magnifying-glass-plus";
+      document.getElementById("zoomLabel").textContent = zoomed ? "Reset" : "Zoom In";
     }
 
     function closeImageZoom() {
       document.getElementById("imageZoomModal").classList.add("hidden");
     }
 
-    document.addEventListener("keydown", e => {
-      if (document.getElementById("imageZoomModal").classList.contains("hidden")) return;
-      if (e.key === "Escape") closeImageZoom();
-      if (e.key === "ArrowLeft") stepGallery(-1);
-      if (e.key === "ArrowRight") stepGallery(1);
-    });
-
-    // --- CART & CHECKOUT WITH CHARK EXPRESS CITY FEES ---
-    function addToCart(id) {
-      const item = products.find(p => p.id === id);
-      if (!item) return;
-      const maxStock = getStockCount(item);
+    function addToCart(prodId) {
+      const p = products.find(x => x.id === prodId);
+      if (!p) return;
+      const maxStock = Number(p.stockQty ?? p.stock ?? 0);
       if (maxStock <= 0) return;
 
-      const existing = cart.find(c => c.id === id);
+      const existing = cart.find(c => c.id === prodId);
       if (existing) {
-        if (existing.qty >= maxStock) {
-          return alert(`Only ${maxStock} units of "${item.name}" are available in stock.`);
-        }
-        existing.qty++;
+        if (existing.qty >= maxStock) return alert(`Only ${maxStock} units available in stock.`);
+        existing.qty += 1;
       } else {
-        cart.push({ ...item, image: getProductImages(item)[0], qty: 1 });
+        cart.push({ id: p.id, name: p.name, price: Number(p.price), qty: 1, image: getProductImages(p)[0] });
       }
-      updateCartUI();
+      saveCart();
     }
 
-    function updateCartUI() {
-      const totalItems = cart.reduce((s, i) => s + i.qty, 0);
-      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const delivery = cart.length
-        ? resolveCityDelivery(subtotal)
-        : { selected: false, name: "Select city", fee: 0, waived: false };
-      const grandTotal = subtotal + delivery.fee;
-
-      document.getElementById("cartCount").textContent = totalItems;
-      document.getElementById("cartSubtotal").textContent = `${subtotal} ${storeSettings.currency}`;
-      document.getElementById("cartDeliveryCityLabel").textContent = delivery.name;
-
-      if (!cart.length || !delivery.selected) {
-        document.getElementById("cartDeliveryFee").textContent = "—";
-      } else if (delivery.fee === 0) {
-        document.getElementById("cartDeliveryFee").textContent = delivery.waived ? "FREE (Unlocked!)" : "Free";
-      } else {
-        document.getElementById("cartDeliveryFee").textContent = `${delivery.fee} ${storeSettings.currency}`;
-      }
-
-      document.getElementById("cartTotal").textContent = `${grandTotal} ${storeSettings.currency}`;
-
-      // Free Shipping Progress Banner
-      const threshold = Number(storeSettings.freeShippingThreshold) || 0;
-      const bannerEl = document.getElementById("freeShippingBanner");
-      if (threshold > 0 && cart.length > 0) {
-        bannerEl.classList.remove("hidden");
-        if (subtotal >= threshold) {
-          document.getElementById("freeShippingText").textContent = `You unlocked FREE delivery!`;
-        } else {
-          const diff = threshold - subtotal;
-          document.getElementById("freeShippingText").textContent = `Add ${diff} ${storeSettings.currency} more for FREE delivery!`;
-        }
-      } else {
-        bannerEl.classList.add("hidden");
-      }
-
-      const floatingBar = document.getElementById("mobileFloatingCart");
-      if (totalItems > 0 && document.getElementById("adminView").classList.contains("hidden")) {
-        floatingBar.classList.remove("hidden");
-        document.getElementById("floatingCartCount").textContent = totalItems;
-        document.getElementById("floatingCartTotal").textContent = `${grandTotal} ${storeSettings.currency}`;
-      } else {
-        floatingBar.classList.add("hidden");
-      }
-
-      document.getElementById("cartItemsContainer").innerHTML = cart.length ? cart.map((i, idx) => `
-        <div class="flex items-center justify-between bg-zinc-50 dark:bg-brand-surface/80 p-3 rounded-xl gap-2">
-          <div class="min-w-0">
-            <p class="font-semibold text-sm text-zinc-900 dark:text-white truncate">${i.name}</p>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">${i.price} ${storeSettings.currency} × ${i.qty}</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="changeQty(${idx}, -1)" class="w-8 h-8 rounded-lg bg-white dark:bg-brand-dark border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-800 dark:text-zinc-200">-</button>
-            <span class="text-sm font-semibold text-zinc-900 dark:text-white w-5 text-center">${i.qty}</span>
-            <button onclick="changeQty(${idx}, 1)" class="w-8 h-8 rounded-lg bg-white dark:bg-brand-dark border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-800 dark:text-zinc-200">+</button>
-          </div>
-        </div>
-      `).join("") : `<p class="text-sm text-zinc-400 text-center py-8">Your cart is empty.</p>`;
+    function changeCartQty(prodId, delta) {
+      const item = cart.find(c => c.id === prodId);
+      if (!item) return;
+      const p = products.find(x => x.id === prodId);
+      const maxStock = p ? Number(p.stockQty ?? p.stock ?? 999) : 999;
+      item.qty += delta;
+      if (item.qty > maxStock) item.qty = maxStock;
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== prodId);
+      saveCart();
     }
 
-    function changeQty(idx, delta) {
-      const cartItem = cart[idx];
-      const liveProd = products.find(p => p.id === cartItem.id);
-      const maxStock = liveProd ? getStockCount(liveProd) : 999;
-
-      if (delta > 0 && cartItem.qty + delta > maxStock) {
-        return alert(`Maximum available stock for "${cartItem.name}" is ${maxStock}.`);
-      }
-      cartItem.qty += delta;
-      if (cartItem.qty <= 0) cart.splice(idx, 1);
+    function saveCart() {
+      localStorage.setItem("progear_cart", JSON.stringify(cart));
       updateCartUI();
     }
 
     function openCart() {
-      populateCityDatalist();
+      populateCityDropdown();
       updateCartUI();
       document.getElementById("cartModal").classList.remove("hidden");
     }
-    function closeCart() { document.getElementById("cartModal").classList.add("hidden"); }
+    function closeCart() {
+      document.getElementById("cartModal").classList.add("hidden");
+    }
+
+    function updateCartUI() {
+      const cur = storeSettings.currency || "MAD";
+      const totalItems = cart.reduce((s, c) => s + c.qty, 0);
+      const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
+
+      document.getElementById("cartCount").textContent = totalItems;
+      document.getElementById("floatingCartCount").textContent = totalItems;
+      document.getElementById("floatingCartTotal").textContent = `${subtotal} ${cur}`;
+      document.getElementById("mobileFloatingCart").classList.toggle("hidden", totalItems === 0 || !document.getElementById("adminView").classList.contains("hidden"));
+
+      const threshold = Number(storeSettings.freeThreshold || 0);
+      const banner = document.getElementById("freeShippingBanner");
+      if (threshold > 0 && subtotal > 0) {
+        banner.classList.remove("hidden");
+        if (subtotal >= threshold) {
+          document.getElementById("freeShippingText").textContent = "You unlocked FREE Chark Express delivery!";
+        } else {
+          document.getElementById("freeShippingText").textContent = `Add ${threshold - subtotal} ${cur} more for FREE delivery!`;
+        }
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const container = document.getElementById("cartItemsContainer");
+      container.innerHTML = cart.length ? cart.map(c => `
+        <div class="flex items-center justify-between gap-3 bg-zinc-50 dark:bg-brand-surface/70 p-2.5 rounded-xl border border-zinc-200/70 dark:border-zinc-800">
+          <img src="${c.image}" class="w-12 h-12 rounded-lg object-cover shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h4 class="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-white truncate">${c.name}</h4>
+            <p class="text-xs text-brand font-bold">${c.price * c.qty} ${cur}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="changeCartQty('${c.id}', -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-brand-dark border border-zinc-200 dark:border-zinc-700 text-xs font-bold">-</button>
+            <span class="text-xs font-bold w-5 text-center">${c.qty}</span>
+            <button onclick="changeCartQty('${c.id}', 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-brand-dark border border-zinc-200 dark:border-zinc-700 text-xs font-bold">+</button>
+          </div>
+        </div>
+      `).join("") : `<div class="text-center py-12 text-zinc-400 text-sm">Your cart is empty.</div>`;
+
+      const { cityName, fee, hasCity } = getSelectedCityAndFee(subtotal);
+      document.getElementById("cartSubtotal").textContent = `${subtotal} ${cur}`;
+      document.getElementById("cartDeliveryCityLabel").textContent = hasCity ? cityName : "Select city";
+      document.getElementById("cartDeliveryFee").textContent = hasCity ? (fee === 0 ? "FREE" : `${fee} ${cur}`) : "—";
+      document.getElementById("cartTotal").textContent = `${subtotal + (hasCity ? fee : 0)} ${cur}`;
+    }
 
     async function checkoutWhatsApp() {
       if (!cart.length) return alert("Your cart is empty.");
       const name = document.getElementById("customerName").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
-      const cityRaw = document.getElementById("customerCityInput").value.trim();
-      const street = document.getElementById("customerAddress").value.trim();
-      if (!name || !cityRaw || !street) {
-        return alert("Please enter your name, city, and street address.");
+      const address = document.getElementById("customerAddress").value.trim();
+      const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const { cityName, fee, hasCity } = getSelectedCityAndFee(subtotal);
+
+      if (!name || !hasCity || !address) {
+        return alert("Please enter your Name, select your City, and enter your Address.");
       }
 
-      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const delivery = resolveCityDelivery(subtotal);
-      const grandTotal = subtotal + delivery.fee;
-      const fullAddress = `${delivery.name} — ${street}`;
-
-      const orderRecord = {
+      const cur = storeSettings.currency || "MAD";
+      const total = subtotal + fee;
+      const orderPayload = {
         customerName: name,
-        customerPhone: phone || "Via WhatsApp",
-        customerAddress: fullAddress,
-        deliveryZone: delivery.name,
-        deliveryFee: delivery.fee,
-        subtotal: subtotal,
-        items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
-        total: grandTotal,
-        currency: storeSettings.currency,
+        customerPhone: phone,
+        city: cityName,
+        address,
+        items: cart.map(c => ({ id: c.id, name: c.name, price: c.price, qty: c.qty })),
+        subtotal,
+        shippingFee: fee,
+        total,
         status: "Pending",
         createdAt: Date.now()
       };
 
-      try {
-        if (useCloud) {
-          await db.collection("orders").add(orderRecord);
-        } else {
-          orders.unshift({ id: "ord-" + Date.now(), ...orderRecord });
-          localStorage.setItem("wa_store_orders", JSON.stringify(orders));
-          renderOrdersList();
-          updateDashboardStats();
-        }
-      } catch (err) {
-        console.error("Order log warning:", err);
+      if (useFirebase && db) {
+        try { await db.collection("orders").add(orderPayload); } catch (e) { console.error(e); }
+      } else {
+        orders.unshift({ id: "ord-" + Date.now(), ...orderPayload });
+        localStorage.setItem("progear_orders", JSON.stringify(orders));
       }
 
-      const lines = cart.map(i => {
-        const imgLine = (i.image && i.image.startsWith("http")) ? `\n${i.image}` : "";
-        return `• ${i.name} (x${i.qty}) - ${i.price * i.qty} ${storeSettings.currency}${imgLine}`;
-      }).join("\n\n");
+      const lines = cart.map(c => `• ${c.name} ×${c.qty} = ${c.price * c.qty} ${cur}`).join("\n");
+      const msg =
+        `🛠️ *NEW ORDER — ${storeSettings.storeName}*\n\n` +
+        `👤 *Name:* ${name}\n` +
+        (phone ? `📞 *Phone:* ${phone}\n` : "") +
+        `🏙️ *City:* ${cityName}\n` +
+        `📍 *Address:* ${address}\n\n` +
+        `📦 *Items:*\n${lines}\n\n` +
+        `Subtotal: ${subtotal} ${cur}\n` +
+        `🚚 Chark Express (${cityName}): ${fee === 0 ? "FREE" : fee + " " + cur}\n` +
+        `💰 *TOTAL: ${total} ${cur}*`;
 
-      const deliveryLine = delivery.fee === 0
-        ? `Free (${delivery.name})`
-        : `${delivery.fee} ${storeSettings.currency} (${delivery.name})`;
+      const waNum = (storeSettings.whatsapp || "").replace(/\D/g, "");
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank");
 
-      const phoneLine = phone ? `\n*Phone:* ${phone}` : "";
-      const msg = `Hello *${storeSettings.storeName}*, I would like to place an order:\n\n${lines}\n\n*Subtotal:* ${subtotal} ${storeSettings.currency}\n*Delivery:* ${deliveryLine}\n*Total:* ${grandTotal} ${storeSettings.currency}\n*Name:* ${name}${phoneLine}\n*Address:* ${fullAddress}`;
-      const waUrl = `https://wa.me/${storeSettings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
-      window.location.href = waUrl;
+      cart = [];
+      saveCart();
+      closeCart();
     }
 
-    // --- ADMIN AUTH & DASHBOARD ---
     function openLoginModal() {
-      if (isAdmin) { toggleAdminView(true); return; }
+      if (isAdmin) return toggleAdminView();
       document.getElementById("loginModal").classList.remove("hidden");
     }
     function closeLoginModal() { document.getElementById("loginModal").classList.add("hidden"); }
 
     async function handleAdminLogin(e) {
       e.preventDefault();
-      const err = document.getElementById("loginError");
-      err.classList.add("hidden");
-      if (useCloud) {
+      if (useFirebase && auth) {
         try {
           await auth.signInWithEmailAndPassword(
-            document.getElementById("adminEmail").value.trim(),
-            document.getElementById("adminPassword").value
+            document.getElementById("adminEmailInput").value.trim(),
+            document.getElementById("adminPassInput").value
           );
           closeLoginModal();
           toggleAdminView(true);
-        } catch (ex) {
-          err.textContent = ex.message;
-          err.classList.remove("hidden");
+        } catch (err) {
+          const el = document.getElementById("loginErrorMsg");
+          el.textContent = err.message;
+          el.classList.remove("hidden");
         }
       } else {
-        if (document.getElementById("adminPassword").value === "admin123") {
+        if (document.getElementById("adminPassInput").value === "admin123") {
           isAdmin = true;
           updateAdminUI();
           closeLoginModal();
           toggleAdminView(true);
         } else {
-          err.textContent = "Incorrect password (default: admin123).";
-          err.classList.remove("hidden");
+          document.getElementById("loginErrorMsg").classList.remove("hidden");
         }
       }
     }
 
     function logoutAdmin() {
-      if (useCloud) auth.signOut();
+      if (useFirebase && auth) auth.signOut();
       isAdmin = false;
       updateAdminUI();
       toggleAdminView(false);
@@ -1214,17 +1107,19 @@
 
     function updateAdminUI() {
       document.getElementById("adminBarBtn").classList.toggle("hidden", !isAdmin);
-      renderAdminTable();
-      renderOrdersList();
-      updateDashboardStats();
+      const badge = document.getElementById("syncStatusBadge");
+      if (useFirebase && isAdmin) {
+        badge.textContent = "Cloud Synced";
+        badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      }
     }
 
-    function toggleAdminView(forceAdmin) {
-      const showAdmin = typeof forceAdmin === "boolean" ? forceAdmin : document.getElementById("adminView").classList.contains("hidden");
+    function toggleAdminView(forceAdmin = null) {
+      const adminEl = document.getElementById("adminView");
+      const showAdmin = forceAdmin !== null ? forceAdmin : adminEl.classList.contains("hidden");
+      adminEl.classList.toggle("hidden", !showAdmin);
       document.getElementById("storefrontView").classList.toggle("hidden", showAdmin);
-      document.getElementById("adminView").classList.toggle("hidden", !showAdmin);
       updateCartUI();
-      updateDashboardStats();
     }
 
     function switchAdminTab(tab) {
@@ -1232,300 +1127,129 @@
       document.getElementById("adminOrdersTab").classList.toggle("hidden", tab !== "orders");
       document.getElementById("adminSettingsTab").classList.toggle("hidden", tab !== "settings");
 
-      const activeClass = "pb-3 text-xs sm:text-sm font-semibold border-b-2 border-brand text-brand whitespace-nowrap";
-      const inactiveClass = "pb-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 whitespace-nowrap";
-
-      document.getElementById("tabProductsBtn").className = tab === "products" ? activeClass : inactiveClass;
-      document.getElementById("tabOrdersBtn").className = (tab === "orders" ? activeClass : inactiveClass) + " flex items-center gap-1.5";
-      document.getElementById("tabSettingsBtn").className = tab === "settings" ? activeClass : inactiveClass;
+      const act = "pb-3 text-xs sm:text-sm font-semibold border-b-2 border-brand text-brand whitespace-nowrap";
+      const inact = "pb-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 whitespace-nowrap";
+      document.getElementById("tabProductsBtn").className = tab === "products" ? act : inact;
+      document.getElementById("tabOrdersBtn").className = (tab === "orders" ? act : inact) + " flex items-center gap-1.5";
+      document.getElementById("tabSettingsBtn").className = tab === "settings" ? act : inact;
     }
 
-    function renderAdminTable() {
-      document.getElementById("adminProductMobileList").innerHTML = products.map(p => {
-        const stock = getStockCount(p);
-        const imgs = getProductImages(p);
-        const promoTag = getPromoTag(p);
-        const hasDiscount = p.oldPrice && p.oldPrice > p.price;
-        const stockBadge = stock === 0
-          ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-semibold">0 (Sold Out)</span>`
-          : (stock <= 5
-            ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/60 text-brand font-semibold">${stock} left</span>`
-            : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-semibold">${stock} in stock</span>`);
+    function renderAdminProducts() {
+      const cur = storeSettings.currency || "MAD";
+      const lowCount = products.filter(p => Number(p.stockQty ?? p.stock ?? 0) <= 5).length;
+      document.getElementById("statLowStock").textContent = lowCount;
 
+      document.getElementById("adminProductMobileList").innerHTML = products.map(p => {
+        const qty = Number(p.stockQty ?? p.stock ?? 0);
         return `
-        <div class="bg-white dark:bg-brand-dark rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 flex items-center gap-3">
-          <div class="relative shrink-0">
-            <img src="${imgs[0]}" class="w-14 h-14 rounded-xl object-cover" />
-            ${imgs.length > 1 ? `<span class="absolute -bottom-1 -right-1 bg-brand text-white text-[10px] font-bold px-1.5 rounded-full">${imgs.length}</span>` : ""}
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5">
-              <p class="font-bold text-sm text-zinc-900 dark:text-white truncate">${p.name}</p>
-              ${promoTag ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold uppercase shrink-0">${promoTag}</span>` : ""}
+        <div class="bg-white dark:bg-brand-dark rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${getProductImages(p)[0]}" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+            <div class="min-w-0">
+              <h4 class="font-bold text-sm text-zinc-900 dark:text-white truncate">${p.name}</h4>
+              <p class="text-xs text-zinc-500">${p.price} ${cur} • Stock: <strong class="${qty <= 5 ? 'text-red-500' : 'text-emerald-600'}">${qty}</strong></p>
             </div>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">${p.category} • ${hasDiscount ? `<span class="line-through">${p.oldPrice}</span> ` : ""}<strong class="text-zinc-900 dark:text-white">${p.price} ${storeSettings.currency}</strong></p>
-            <div class="mt-1">${stockBadge}</div>
           </div>
-          <div class="flex flex-col gap-1.5 shrink-0">
-            <button onclick="openProductModal('${p.id}')" class="bg-orange-50 dark:bg-orange-950/50 text-brand px-3 py-1.5 rounded-lg text-xs font-medium">Edit</button>
-            <button onclick="deleteProduct('${p.id}')" class="bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 px-3 py-1.5 rounded-lg text-xs font-medium">Delete</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openProductModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-brand-surface text-xs font-semibold">Edit</button>
+            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>
           </div>
-        </div>
-      `}).join("");
+        </div>`;
+      }).join("");
 
       document.getElementById("adminProductTable").innerHTML = products.map(p => {
-        const stock = getStockCount(p);
-        const imgs = getProductImages(p);
-        const promoTag = getPromoTag(p);
-        const hasDiscount = p.oldPrice && p.oldPrice > p.price;
-        const stockBadge = stock === 0
-          ? `<span class="text-xs px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-semibold">0 (Sold Out)</span>`
-          : (stock <= 5
-            ? `<span class="text-xs px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-950/60 text-brand font-semibold">${stock} units (Low)</span>`
-            : `<span class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-semibold">${stock} units</span>`);
-
+        const qty = Number(p.stockQty ?? p.stock ?? 0);
         return `
         <tr>
-          <td class="py-3 px-4 font-medium text-zinc-900 dark:text-white flex items-center gap-3">
-            <div class="relative shrink-0">
-              <img src="${imgs[0]}" class="w-10 h-10 rounded-lg object-cover" />
-              ${imgs.length > 1 ? `<span class="absolute -bottom-1 -right-1 bg-brand text-white text-[10px] font-bold px-1.5 rounded-full">${imgs.length}</span>` : ""}
-            </div>
-            <div>
-              <span>${p.name}</span>
-              ${promoTag ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold uppercase">${promoTag}</span>` : ""}
-            </div>
+          <td class="py-3 px-4 font-semibold flex items-center gap-3">
+            <img src="${getProductImages(p)[0]}" class="w-10 h-10 rounded-lg object-cover" />
+            <span>${p.name}</span>
           </td>
-          <td class="py-3 px-4 text-zinc-500 dark:text-zinc-400">${p.category}</td>
-          <td class="py-3 px-4 font-semibold text-zinc-900 dark:text-white">
-            ${hasDiscount ? `<span class="text-xs text-zinc-400 line-through font-normal mr-1">${p.oldPrice}</span>` : ""}
-            ${p.price} ${storeSettings.currency}
-          </td>
-          <td class="py-3 px-4">${stockBadge}</td>
+          <td class="py-3 px-4 text-zinc-500">${p.category || "-"}</td>
+          <td class="py-3 px-4 font-bold">${p.price} ${cur}</td>
+          <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${qty <= 5 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${qty} units</span></td>
           <td class="py-3 px-4 text-right space-x-2">
-            <button onclick="openProductModal('${p.id}')" class="text-brand hover:underline text-xs font-medium">Edit</button>
-            <button onclick="deleteProduct('${p.id}')" class="text-red-600 dark:text-red-400 hover:underline text-xs font-medium">Delete</button>
+            <button onclick="openProductModal('${p.id}')" class="text-xs font-semibold text-brand hover:underline">Edit</button>
+            <button onclick="deleteProduct('${p.id}')" class="text-xs font-semibold text-red-500 hover:underline">Delete</button>
           </td>
-        </tr>
-      `}).join("");
+        </tr>`;
+      }).join("");
     }
 
-    function renderOrdersList() {
-      const pendingOrders = orders.filter(o => o.status !== "Confirmed");
-      const pendingCount = pendingOrders.length;
-      document.getElementById("pendingOrdersBadge").textContent = pendingCount;
+    function renderOrders() {
+      const cur = storeSettings.currency || "MAD";
+      const confirmed = orders.filter(o => o.status === "Confirmed" || o.status === "Delivered");
+      const pending = orders.filter(o => o.status === "Pending");
+      const rev = confirmed.reduce((s, o) => s + Number(o.total || 0), 0);
 
-      const unconfirmedBar = document.getElementById("unconfirmedActionsBar");
-      if (pendingCount > 0) {
-        unconfirmedBar.classList.remove("hidden");
-        document.getElementById("unconfirmedCountLabel").textContent = pendingCount;
-      } else {
-        unconfirmedBar.classList.add("hidden");
-      }
+      document.getElementById("statTotalRevenue").textContent = `${rev.toLocaleString()} ${cur}`;
+      document.getElementById("statConfirmedCount").textContent = `${confirmed.length} confirmed orders`;
+      document.getElementById("statPendingOrders").textContent = pending.length;
+      document.getElementById("pendingOrdersBadge").textContent = pending.length;
 
-      const container = document.getElementById("adminOrdersList");
-      if (!orders.length) {
-        container.innerHTML = `<div class="bg-white dark:bg-brand-dark rounded-2xl p-8 text-center text-zinc-400 text-sm border border-zinc-200/80 dark:border-zinc-800">No customer pre-orders recorded yet.</div>`;
-        return;
-      }
+      const bar = document.getElementById("unconfirmedActionsBar");
+      bar.classList.toggle("hidden", pending.length === 0);
+      document.getElementById("unconfirmedCountLabel").textContent = pending.length;
 
-      container.innerHTML = orders.map(o => {
-        const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString() : "Recent";
-        const isConfirmed = o.status === "Confirmed";
-        const cur = o.currency || storeSettings.currency;
-        const itemsHtml = (o.items || []).map(i => `<li class="text-xs text-zinc-600 dark:text-zinc-300">• <strong>${i.qty}×</strong> ${i.name} (${i.price * i.qty} ${cur})</li>`).join("");
-        const deliveryInfo = typeof o.deliveryFee === "number"
-          ? `<span class="text-[11px] text-zinc-400">(Includes ${o.deliveryFee === 0 ? "Free" : o.deliveryFee + " " + cur} delivery)</span>`
-          : "";
-
+      const sorted = [...orders].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      document.getElementById("adminOrdersList").innerHTML = sorted.length ? sorted.map(o => {
+        const itemsStr = (o.items || []).map(i => `${i.name} ×${i.qty}`).join(", ");
         return `
-        <div class="bg-white dark:bg-brand-dark rounded-2xl shadow-sm border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-          <div class="space-y-1.5">
+        <div class="bg-white dark:bg-brand-dark rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-bold text-zinc-900 dark:text-white text-sm sm:text-base">${o.customerName}</span>
-              <span class="text-xs text-zinc-500 dark:text-zinc-300 bg-zinc-100 dark:bg-brand-surface px-2 py-0.5 rounded-md"><i class="fa-solid fa-phone mr-1"></i>${o.customerPhone || 'Via WhatsApp'}</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${isConfirmed ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300' : 'bg-orange-100 dark:bg-orange-950/70 text-brand'}">${o.status || 'Pending'}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${o.status === 'Delivered' || o.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${o.status}</span>
+              <span class="font-bold text-sm">${o.customerName}</span>
+              <span class="text-xs text-zinc-500">• ${o.city} (${o.shippingFee || 0} ${cur})</span>
             </div>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400"><i class="fa-solid fa-location-dot mr-1"></i>${o.customerAddress} &bull; <span class="text-zinc-400">${dateStr}</span></p>
-            <ul class="pt-1 space-y-0.5">${itemsHtml}</ul>
+            <p class="text-xs text-zinc-600 dark:text-zinc-300">${itemsStr}</p>
+            <p class="text-xs text-zinc-400">${o.address} ${o.customerPhone ? `• ${o.customerPhone}` : ""} • Total: <strong class="text-brand">${o.total} ${cur}</strong></p>
           </div>
-
-          <div class="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 border-zinc-100 dark:border-zinc-800 pt-3 md:pt-0">
-            <div class="flex flex-col md:items-end">
-              <span class="font-bold text-base sm:text-lg text-brand">${o.total} ${cur}</span>
-              ${deliveryInfo}
-            </div>
-            <div class="flex items-center gap-2">
-              ${!isConfirmed ? `
-                <button onclick="confirmOrder('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
-                  <i class="fa-solid fa-check mr-1"></i> Confirm
-                </button>
-              ` : ""}
-              <button onclick="deleteOrder('${o.id}')" class="bg-red-50 dark:bg-red-950/60 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 px-3 py-1.5 rounded-lg text-xs font-medium transition">
-                Delete
-              </button>
-            </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-zinc-100 dark:bg-brand-surface border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+              <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Confirmed" ${o.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+              <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+              <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+            <button onclick="deleteOrder('${o.id}')" class="p-2 text-zinc-400 hover:text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button>
           </div>
-        </div>
-      `}).join("");
+        </div>`;
+      }).join("") : `<div class="text-center py-10 text-zinc-400 text-sm">No orders yet.</div>`;
     }
 
-    async function confirmOrder(orderId) {
-      const order = orders.find(o => o.id === orderId);
-      if (!order || order.status === "Confirmed") return;
-      if (!confirm("Confirm this order and automatically deduct the ordered quantities from your product stock?")) return;
-
-      try {
-        if (useCloud) {
-          await db.collection("orders").doc(orderId).update({ status: "Confirmed" });
-          for (const item of (order.items || [])) {
-            const prod = products.find(p => p.id === item.id);
-            if (prod) {
-              const newStock = Math.max(0, getStockCount(prod) - item.qty);
-              await db.collection("products").doc(prod.id).update({ stockQty: newStock, inStock: newStock > 0 });
-            }
-          }
-        } else {
-          order.status = "Confirmed";
-          for (const item of (order.items || [])) {
-            const prod = products.find(p => p.id === item.id);
-            if (prod) {
-              prod.stockQty = Math.max(0, getStockCount(prod) - item.qty);
-              prod.inStock = prod.stockQty > 0;
-            }
-          }
-          localStorage.setItem("wa_store_orders", JSON.stringify(orders));
-          localStorage.setItem("wa_store_products", JSON.stringify(products));
-          renderOrdersList();
-          renderAdminTable();
-          renderProducts();
-          updateDashboardStats();
-        }
-      } catch (err) {
-        alert("Could not update order: " + err.message);
+    async function updateOrderStatus(orderId, status) {
+      if (useFirebase && db) {
+        await db.collection("orders").doc(orderId).update({ status });
+      } else {
+        const o = orders.find(x => x.id === orderId);
+        if (o) o.status = status;
+        localStorage.setItem("progear_orders", JSON.stringify(orders));
+        renderOrders();
       }
     }
 
     async function deleteOrder(orderId) {
-      const order = orders.find(o => o.id === orderId);
-      if (!order) return;
-      if (order.status === "Confirmed" && !confirm("This order is already confirmed. Remove it from your records?")) return;
-
-      if (useCloud) {
-        await db.collection("orders").doc(orderId).delete();
-      } else {
+      if (!confirm("Delete this order?")) return;
+      if (useFirebase && db) await db.collection("orders").doc(orderId).delete();
+      else {
         orders = orders.filter(o => o.id !== orderId);
-        localStorage.setItem("wa_store_orders", JSON.stringify(orders));
-        renderOrdersList();
-        updateDashboardStats();
+        localStorage.setItem("progear_orders", JSON.stringify(orders));
+        renderOrders();
       }
     }
 
     async function deleteAllUnconfirmed() {
-      const pending = orders.filter(o => o.status !== "Confirmed");
-      if (!pending.length) return;
-      if (!confirm(`Delete all ${pending.length} unconfirmed order(s)? Confirmed orders will be kept.`)) return;
-
-      const btn = document.getElementById("clearUnconfirmedBtn");
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Clearing...`;
+      const pending = orders.filter(o => o.status === "Pending");
+      if (!pending.length || !confirm(`Delete ${pending.length} unconfirmed order(s)?`)) return;
+      if (useFirebase && db) {
+        for (const o of pending) await db.collection("orders").doc(o.id).delete();
+      } else {
+        orders = orders.filter(o => o.status !== "Pending");
+        localStorage.setItem("progear_orders", JSON.stringify(orders));
+        renderOrders();
       }
-
-      try {
-        if (useCloud) {
-          const batch = db.batch();
-          pending.forEach(o => batch.delete(db.collection("orders").doc(o.id)));
-          await batch.commit();
-        } else {
-          orders = orders.filter(o => o.status === "Confirmed");
-          localStorage.setItem("wa_store_orders", JSON.stringify(orders));
-          renderOrdersList();
-          updateDashboardStats();
-        }
-      } catch (err) {
-        alert("Could not clear unconfirmed orders: " + err.message);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = `<i class="fa-solid fa-trash-can"></i> Clear Unconfirmed`;
-        }
-      }
-    }
-
-    // --- MULTI-PHOTO PRODUCT MODAL HANDLERS ---
-    function renderModalImagePreviews() {
-      document.getElementById("photoCountLabel").textContent = `${modalImages.length} / ${MAX_PHOTOS} photos`;
-      document.getElementById("multiImagePreviewGrid").innerHTML = modalImages.map((src, idx) => `
-        <div class="relative w-20 h-20 rounded-xl overflow-hidden border ${idx === 0 ? 'border-brand ring-2 ring-brand/30' : 'border-zinc-200 dark:border-zinc-700'} group">
-          <img src="${src}" class="w-full h-full object-cover" />
-          ${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-brand text-white text-[9px] font-bold text-center py-0.5">MAIN</span>` : `
-            <button type="button" onclick="setMainModalImage(${idx})" title="Make Main Photo" class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[9px] text-center py-0.5 opacity-0 group-hover:opacity-100 transition">Set Main</button>
-          `}
-          <button type="button" onclick="removeModalImage(${idx})" aria-label="Remove photo" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-xs flex items-center justify-center shadow">&times;</button>
-        </div>
-      `).join("");
-    }
-
-    function setMainModalImage(idx) {
-      const [chosen] = modalImages.splice(idx, 1);
-      modalImages.unshift(chosen);
-      renderModalImagePreviews();
-    }
-
-    function removeModalImage(idx) {
-      modalImages.splice(idx, 1);
-      renderModalImagePreviews();
-    }
-
-    function addImageUrl() {
-      const input = document.getElementById("prodImageUrlInput");
-      const url = input.value.trim();
-      if (!url) return;
-      if (modalImages.length >= MAX_PHOTOS) {
-        return alert(`Maximum ${MAX_PHOTOS} photos allowed per product.`);
-      }
-      modalImages.push(url);
-      input.value = "";
-      renderModalImagePreviews();
-    }
-
-    function compressImageFile(file) {
-      return new Promise(resolve => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const maxW = 450;
-            const scale = Math.min(1, maxW / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.65));
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleMultiImageUpload(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const remaining = MAX_PHOTOS - modalImages.length;
-      if (remaining <= 0) {
-        alert(`Maximum ${MAX_PHOTOS} photos allowed per product.`);
-        e.target.value = "";
-        return;
-      }
-      const toProcess = files.slice(0, remaining);
-      for (const file of toProcess) {
-        const compressed = await compressImageFile(file);
-        modalImages.push(compressed);
-      }
-      e.target.value = "";
-      renderModalImagePreviews();
     }
 
     function openProductModal(id = null) {
@@ -1534,99 +1258,111 @@
       document.getElementById("editProductId").value = p ? p.id : "";
       document.getElementById("prodName").value = p ? p.name : "";
       document.getElementById("prodPrice").value = p ? p.price : "";
-      document.getElementById("prodOldPrice").value = (p && p.oldPrice) ? p.oldPrice : "";
-      document.getElementById("prodPromoBadge").value = (p && p.promoBadge) ? p.promoBadge : "";
-      document.getElementById("prodCategory").value = p ? p.category : "";
-      document.getElementById("prodStockQty").value = p ? getStockCount(p) : 10;
-      document.getElementById("prodImageUrlInput").value = "";
-      document.getElementById("prodDesc").value = p ? p.description : "";
-
-      if (p) {
-        modalImages = Array.isArray(p.images) && p.images.length ? [...p.images] : (p.image ? [p.image] : []);
-      } else {
-        modalImages = [];
-      }
-      renderModalImagePreviews();
+      document.getElementById("prodOldPrice").value = p ? (p.oldPrice || "") : "";
+      document.getElementById("prodPromoLabel").value = p ? (p.promoLabel || "") : "";
+      document.getElementById("prodCategory").value = p ? (p.category || "") : "";
+      document.getElementById("prodStockQty").value = p ? (p.stockQty ?? p.stock ?? 0) : 10;
+      document.getElementById("prodDesc").value = p ? (p.description || "") : "";
+      modalImages = p ? [...getProductImages(p)] : [];
+      renderModalImages();
       document.getElementById("productModal").classList.remove("hidden");
     }
     function closeProductModal() { document.getElementById("productModal").classList.add("hidden"); }
 
+    function renderModalImages() {
+      document.getElementById("galleryCountLabel").textContent = `${modalImages.length} / 5 photos`;
+      document.getElementById("prodImagesPreviewGrid").innerHTML = modalImages.map((src, idx) => `
+        <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-700 shrink-0">
+          <img src="${src}" class="w-full h-full object-cover" />
+          <button type="button" onclick="modalImages.splice(${idx},1);renderModalImages()" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    function handleImageUpload(e) {
+      const files = Array.from(e.target.files || []).slice(0, 5 - modalImages.length);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          modalImages.push(ev.target.result);
+          renderModalImages();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addImageUrlFromInput() {
+      const inp = document.getElementById("prodImageUrlInput");
+      const url = inp.value.trim();
+      if (url && modalImages.length < 5) {
+        modalImages.push(url);
+        inp.value = "";
+        renderModalImages();
+      }
+    }
+
     async function saveProduct(e) {
       e.preventDefault();
-      const pendingUrl = document.getElementById("prodImageUrlInput").value.trim();
-      if (pendingUrl && modalImages.length < MAX_PHOTOS) {
-        modalImages.push(pendingUrl);
-      }
-
       const id = document.getElementById("editProductId").value;
       const qty = parseInt(document.getElementById("prodStockQty").value, 10) || 0;
-      const oldPriceRaw = parseFloat(document.getElementById("prodOldPrice").value);
-      const data = {
+      const payload = {
         name: document.getElementById("prodName").value.trim(),
-        price: parseFloat(document.getElementById("prodPrice").value),
-        oldPrice: (!isNaN(oldPriceRaw) && oldPriceRaw > 0) ? oldPriceRaw : null,
-        promoBadge: document.getElementById("prodPromoBadge").value.trim(),
+        price: parseFloat(document.getElementById("prodPrice").value) || 0,
+        oldPrice: parseFloat(document.getElementById("prodOldPrice").value) || null,
+        promoLabel: document.getElementById("prodPromoLabel").value.trim(),
         category: document.getElementById("prodCategory").value.trim(),
         stockQty: qty,
         inStock: qty > 0,
+        description: document.getElementById("prodDesc").value.trim(),
         image: modalImages[0] || "",
-        images: [...modalImages],
-        description: document.getElementById("prodDesc").value.trim()
+        images: modalImages
       };
-      try {
-        if (useCloud) {
-          if (id) await db.collection("products").doc(id).set(data);
-          else await db.collection("products").add(data);
+
+      if (useFirebase && db) {
+        if (id) await db.collection("products").doc(id).update(payload);
+        else await db.collection("products").add(payload);
+      } else {
+        if (id) {
+          const idx = products.findIndex(p => p.id === id);
+          if (idx > -1) products[idx] = { id, ...payload };
         } else {
-          if (id) products = products.map(p => p.id === id ? { id, ...data } : p);
-          else products.push({ id: "prod-" + Date.now(), ...data });
-          localStorage.setItem("wa_store_products", JSON.stringify(products));
-          renderProducts();
-          renderAdminTable();
-          updateDashboardStats();
+          products.push({ id: "prod-" + Date.now(), ...payload });
         }
-        closeProductModal();
-      } catch (err) {
-        alert("Save failed: " + err.message);
+        localStorage.setItem("progear_products", JSON.stringify(products));
+        renderAll();
       }
+      closeProductModal();
     }
 
     async function deleteProduct(id) {
       if (!confirm("Delete this product?")) return;
-      if (useCloud) await db.collection("products").doc(id).delete();
+      if (useFirebase && db) await db.collection("products").doc(id).delete();
       else {
         products = products.filter(p => p.id !== id);
-        localStorage.setItem("wa_store_products", JSON.stringify(products));
-        renderProducts();
-        renderAdminTable();
-        updateDashboardStats();
+        localStorage.setItem("progear_products", JSON.stringify(products));
+        renderAll();
       }
     }
 
     async function saveStoreSettings(e) {
       e.preventDefault();
-      const fallbackRaw = parseFloat(document.getElementById("settingFallbackFee").value);
-      const thresholdRaw = parseFloat(document.getElementById("settingFreeThreshold").value);
-      const updated = {
+      const next = {
         storeName: document.getElementById("settingStoreName").value.trim(),
         tagline: document.getElementById("settingTagline").value.trim(),
-        whatsappNumber: document.getElementById("settingWhatsapp").value.trim(),
+        whatsapp: document.getElementById("settingWhatsapp").value.trim(),
         currency: document.getElementById("settingCurrency").value.trim(),
-        deliveryZonesText: document.getElementById("settingDeliveryZones").value.trim() || DEFAULT_DELIVERY_TEXT,
-        fallbackDeliveryFee: (!isNaN(fallbackRaw) && fallbackRaw >= 0) ? fallbackRaw : 44,
-        freeShippingThreshold: (!isNaN(thresholdRaw) && thresholdRaw > 0) ? thresholdRaw : 0
+        deliveryZonesText: document.getElementById("settingDeliveryZones").value.trim(),
+        fallbackFee: parseFloat(document.getElementById("settingFallbackFee").value) || 44,
+        freeThreshold: parseFloat(document.getElementById("settingFreeThreshold").value) || 0
       };
-      try {
-        if (useCloud) await db.collection("config").doc("store").set(updated);
-        else {
-          storeSettings = updated;
-          localStorage.setItem("wa_store_settings", JSON.stringify(storeSettings));
-          applySettingsUI();
-        }
-        alert("Store & delivery settings saved!");
-      } catch (err) {
-        alert("Settings error: " + err.message);
+      if (useFirebase && db) {
+        await db.collection("config").doc("store").set(next, { merge: true });
+      } else {
+        storeSettings = next;
+        localStorage.setItem("progear_settings", JSON.stringify(storeSettings));
+        applySettingsToUI();
       }
+      alert("Store & Delivery settings saved!");
     }
   </script>
 </body>
