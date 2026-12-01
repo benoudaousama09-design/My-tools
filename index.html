@@ -409,14 +409,12 @@
         <input id="customerName" type="text" placeholder="Your Full Name *" class="w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
         <input id="customerPhone" type="tel" placeholder="Your Phone Number *" class="w-full border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand" />
 
-        <!-- Mobile-Native City Selector + Right-Side List Button -->
+        <!-- City Selector (Defaults directly to Oujda — FREE) + Right-Side List Button -->
         <div class="space-y-2">
           <div class="flex items-stretch gap-2">
             <div class="relative flex-1 min-w-0">
               <i class="fa-solid fa-city absolute left-3.5 top-3.5 text-zinc-400 text-xs pointer-events-none"></i>
-              <select id="customerCitySelect" onchange="onCitySelectChange()" class="w-full pl-9 pr-8 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand appearance-none truncate">
-                <option value="">Select your City *</option>
-              </select>
+              <select id="customerCitySelect" onchange="onCitySelectChange()" class="w-full pl-9 pr-8 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm bg-white dark:bg-brand-surface text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand appearance-none truncate"></select>
               <i class="fa-solid fa-chevron-down absolute right-3 top-3.5 text-zinc-400 text-xs pointer-events-none"></i>
             </div>
             <button type="button" onclick="openCityListModal()" title="View all cities & delivery fees" aria-label="View all cities and delivery fees" class="px-3.5 rounded-xl bg-brand/10 hover:bg-brand/20 active:scale-95 text-brand border border-brand/30 flex items-center justify-center gap-1.5 text-xs font-semibold shrink-0 transition">
@@ -435,8 +433,8 @@
             <span id="cartSubtotal">0 MAD</span>
           </div>
           <div class="flex justify-between text-zinc-500 dark:text-zinc-400">
-            <span><span id="deliveryLabel">Delivery</span> (<span id="cartDeliveryCityLabel">Select city</span>)</span>
-            <span id="cartDeliveryFee" class="font-medium text-zinc-700 dark:text-zinc-200">—</span>
+            <span><span id="deliveryLabel">Delivery</span> (<span id="cartDeliveryCityLabel">Oujda</span>)</span>
+            <span id="cartDeliveryFee" class="font-medium text-zinc-700 dark:text-zinc-200">FREE</span>
           </div>
           <div class="flex justify-between font-bold text-base pt-1 text-zinc-900 dark:text-white">
             <span id="totalLabel">Total</span>
@@ -653,7 +651,6 @@
         emptyCart: "Your cart is empty.",
         namePlaceholder: "Your Full Name *",
         phonePlaceholder: "Your Phone Number *",
-        selectCity: "Select your City *",
         otherCityOption: (fee, cur) => `Other City / Village — +${fee} ${cur}`,
         otherCityLabel: "Other City / Village",
         otherCityPlaceholder: "Enter your city / village name *",
@@ -661,7 +658,6 @@
         addressPlaceholder: "Neighborhood / Street Address *",
         subtotal: "Subtotal",
         delivery: "Delivery",
-        selectCityShort: "Select city",
         free: "FREE",
         total: "Total",
         sendWhatsApp: "Send Order on WhatsApp",
@@ -704,7 +700,6 @@
         emptyCart: "Votre panier est vide.",
         namePlaceholder: "Votre Nom Complet *",
         phonePlaceholder: "Votre Numéro de Téléphone *",
-        selectCity: "Choisissez votre Ville *",
         otherCityOption: (fee, cur) => `Autre Ville / Village — +${fee} ${cur}`,
         otherCityLabel: "Autre Ville / Village",
         otherCityPlaceholder: "Entrez le nom de votre ville *",
@@ -712,7 +707,6 @@
         addressPlaceholder: "Quartier / Adresse complète *",
         subtotal: "Sous-total",
         delivery: "Livraison",
-        selectCityShort: "Choisir ville",
         free: "GRATUITE",
         total: "Total",
         sendWhatsApp: "Commander sur WhatsApp",
@@ -890,14 +884,13 @@
       const fallback = Number(storeSettings.fallbackFee ?? 30);
 
       sel.innerHTML =
-        `<option value="">${t("selectCity")}</option>` +
         cities.map(c => {
           const feeLabel = c.fee === 0 ? t("free") : `+${c.fee} ${cur}`;
           return `<option value="${c.city}">${c.city} — ${feeLabel}</option>`;
         }).join("") +
         `<option value="__OTHER__">${t("otherCityOption", fallback, cur)}</option>`;
 
-      if (prev) sel.value = prev;
+      sel.value = prev || "Oujda";
     }
 
     function onCitySelectChange() {
@@ -954,13 +947,11 @@
     }
 
     function getSelectedCityAndFee(subtotal) {
-      const selVal = document.getElementById("customerCitySelect").value;
+      const selVal = document.getElementById("customerCitySelect").value || "Oujda";
       const otherVal = (document.getElementById("customerCityOther").value || "").trim();
       const cities = getParsedCities();
       const fallback = Number(storeSettings.fallbackFee ?? 30);
       const threshold = Number(storeSettings.freeThreshold || 0);
-
-      if (!selVal) return { cityName: "", fee: 0, hasCity: false };
 
       let cityName = selVal;
       let baseFee = fallback;
@@ -1304,11 +1295,11 @@
         </div>
       `).join("") : `<div class="text-center py-12 text-zinc-400 text-sm">${t("emptyCart")}</div>`;
 
-      const { cityName, fee, hasCity } = getSelectedCityAndFee(subtotal);
+      const { cityName, fee } = getSelectedCityAndFee(subtotal);
       document.getElementById("cartSubtotal").textContent = `${subtotal} ${cur}`;
-      document.getElementById("cartDeliveryCityLabel").textContent = hasCity ? cityName : t("selectCityShort");
-      document.getElementById("cartDeliveryFee").textContent = hasCity ? (fee === 0 ? t("free") : `+${fee} ${cur}`) : "—";
-      document.getElementById("cartTotal").textContent = `${subtotal + (hasCity ? fee : 0)} ${cur}`;
+      document.getElementById("cartDeliveryCityLabel").textContent = cityName;
+      document.getElementById("cartDeliveryFee").textContent = fee === 0 ? t("free") : `+${fee} ${cur}`;
+      document.getElementById("cartTotal").textContent = `${subtotal + fee} ${cur}`;
     }
 
     async function checkoutWhatsApp() {
@@ -1317,9 +1308,9 @@
       const phone = document.getElementById("customerPhone").value.trim();
       const address = document.getElementById("customerAddress").value.trim();
       const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
-      const { cityName, fee, hasCity } = getSelectedCityAndFee(subtotal);
+      const { cityName, fee } = getSelectedCityAndFee(subtotal);
 
-      if (!name || !phone || !hasCity || !address) {
+      if (!name || !phone || !cityName || !address) {
         return alert(t("alertMissing"));
       }
 
