@@ -78,7 +78,7 @@
 
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <!-- EN / FR Language Switcher Bar -->
-        <div class="flex items-center bg-white/90 dark:bg-brand-surface border border-zinc-200/80 dark:border-zinc-700 rounded-xl p-0.5 text-xs font-bold">
+        <div role="group" aria-label="Language Switcher" class="flex items-center bg-white/90 dark:bg-brand-surface border border-zinc-200/80 dark:border-zinc-700 rounded-xl p-0.5 text-xs font-bold">
           <button type="button" id="langEnBtn" onclick="setLanguage('en')" class="px-2 py-1 rounded-lg transition">EN</button>
           <button type="button" id="langFrBtn" onclick="setLanguage('fr')" class="px-2 py-1 rounded-lg transition">FR</button>
         </div>
@@ -1630,4 +1630,46 @@
         } else {
           products.push({ id: "prod-" + Date.now(), ...payload });
         }
-        localStorage.setItem("pro
+        localStorage.setItem("progear_products", JSON.stringify(products));
+        renderAll();
+      }
+      closeProductModal();
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Delete this product?")) return;
+      if (useFirebase && db) await db.collection("products").doc(id).delete();
+      else {
+        products = products.filter(p => p.id !== id);
+        localStorage.setItem("progear_products", JSON.stringify(products));
+        renderAll();
+      }
+    }
+
+    async function saveStoreSettings(e) {
+      e.preventDefault();
+      const next = {
+        storeName: document.getElementById("settingStoreName").value.trim(),
+        tagline: document.getElementById("settingTagline").value.trim(),
+        whatsapp: document.getElementById("settingWhatsapp").value.trim(),
+        currency: document.getElementById("settingCurrency").value.trim(),
+        tgBotToken: document.getElementById("settingTgBotToken").value.trim(),
+        tgChatId: document.getElementById("settingTgChatId").value.trim(),
+        deliveryZonesText: document.getElementById("settingDeliveryZones").value.trim(),
+        fallbackFee: parseFloat(document.getElementById("settingFallbackFee").value) || 30,
+        freeThreshold: parseFloat(document.getElementById("settingFreeThreshold").value) || 0
+      };
+      if (useFirebase && db) {
+        await db.collection("config").doc("store").set(next, { merge: true });
+      } else {
+        storeSettings = next;
+        localStorage.setItem("progear_settings", JSON.stringify(storeSettings));
+        applySettingsToUI();
+      }
+      alert("All settings saved!");
+    }
+
+    setLanguage(currentLang);
+  </script>
+</body>
+</html>
